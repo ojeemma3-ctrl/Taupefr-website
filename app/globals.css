@@ -3861,3 +3861,360 @@ h2.journey-title {
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* Round 5: the original journey rail and readiness card (styles from main) */
+.journey-engine {
+  display: grid;
+  grid-template-columns: 1.7fr 0.75fr;
+  gap: 15px;
+  margin: -12px 0 18px;
+}
+.journey-rail {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+}
+.journey-rail > div {
+  min-width: 107px;
+  position: relative;
+  padding-right: 13px;
+}
+.journey-rail > div:not(:last-child):after {
+  content: "";
+  position: absolute;
+  height: 1px;
+  background: #dbd0ca;
+  left: 34px;
+  right: 0;
+  top: 14px;
+}
+.journey-rail span {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  background: #f0e8e3;
+  color: var(--muted);
+  font-size: 12px;
+}
+.journey-rail b,
+.journey-rail small {
+  display: block;
+}
+.journey-rail b {
+  font-size: 11px;
+  margin-top: 9px;
+  white-space: nowrap;
+}
+.journey-rail small {
+  font-size: 9px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.journey-rail .passed span {
+  background: #dce8cf;
+  color: #5c7139;
+}
+.journey-rail .current span {
+  background: var(--wine);
+  color: #fff;
+}
+.journey-rail .locked {
+  opacity: 0.52;
+}
+.readiness {
+  border-radius: 16px;
+  background: #eee4de;
+  padding: 20px;
+}
+.readiness strong {
+  font:
+    48px Georgia,
+    serif;
+  color: var(--wine);
+}
+.readiness p:not(.eyebrow) {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--muted);
+  margin: 4px 0 12px;
+}
+.readiness div {
+  height: 6px;
+  background: #d8c8c0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.readiness i {
+  display: block;
+  height: 100%;
+  background: var(--wine);
+  border-radius: 8px;
+}
+@media (max-width: 900px) {
+  .journey-engine {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .journey-rail > div {
+    min-width: 103px;
+  }
+}
+
+/* Round 5: step path, "This step", housing answers */
+.journey-rail .more-steps span {
+  background: #f0e8e3;
+}
+.readiness strong {
+  display: block;
+  line-height: 1.1;
+}
+.journey-next aside .aside-link {
+  margin-top: 10px;
+  padding: 0;
+  color: #fff;
+  text-decoration: underline;
+  font-size: 12px;
+}
+.app aside nav.step-path {
+  display: grid;
+  gap: 4px;
+}
+.path-step {
+  position: relative;
+}
+.path-step > button {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  color: #6d6162;
+  border-radius: 9px;
+  padding: 11px 10px;
+  font-size: 13px;
+  font-weight: 650;
+  display: flex;
+  align-items: center;
+}
+.path-step > button span {
+  display: inline-grid;
+  place-items: center;
+  width: 23px;
+  color: var(--wine);
+  font-size: 15px;
+}
+.path-step > button em {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  background: var(--wine);
+  color: #fff;
+  border-radius: 20px;
+  padding: 3px 7px;
+}
+.path-step.done > button span {
+  color: #5c7139;
+  font-weight: bold;
+}
+.path-step.current > button {
+  background: #f5eae8;
+  color: var(--plum);
+}
+.path-step > button.active,
+.app aside nav .path-home.active {
+  background: #f5eae8;
+  color: var(--plum);
+  box-shadow: inset 3px 0 0 var(--wine);
+}
+.path-step.locked > button {
+  color: #b3a8a6;
+  cursor: not-allowed;
+}
+.path-step.locked > button span {
+  color: #b3a8a6;
+  font-size: 12px;
+}
+.path-hint {
+  display: none;
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 100%;
+  z-index: 40;
+  background: var(--plum);
+  color: #fff;
+  font-size: 11px;
+  line-height: 1.4;
+  border-radius: 9px;
+  padding: 8px 10px;
+  box-shadow: 0 8px 24px #4d233c33;
+}
+.path-hint.show {
+  display: block;
+}
+.update-link {
+  margin-top: 14px;
+  color: var(--wine);
+  font-weight: bold;
+}
+.update-link + .help {
+  margin-top: 8px;
+}
+.prefs-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 22px 24px;
+  margin: 0 0 22px;
+}
+.prefs-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.prefs-head h2 {
+  margin: 4px 0 10px;
+  font:
+    22px Georgia,
+    serif;
+}
+.prefs-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px 22px;
+}
+.prefs-row {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.prefs-row legend,
+.prefs-row > b {
+  display: block;
+  font-size: 12px;
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+.prefs-row select {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 9px 10px;
+  font: inherit;
+  font-size: 13px;
+  background: #fff;
+}
+.prefs-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin: 14px 0 6px;
+}
+.prefs-card > small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.prefs-summary b,
+.prefs-summary small {
+  display: block;
+}
+.prefs-summary b {
+  font-size: 14px;
+  color: var(--plum);
+}
+.prefs-summary small {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 4px;
+}
+.prefs-summary .eyebrow {
+  display: none;
+}
+.editor-prefs {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.editor-prefs .prefs-fields {
+  grid-template-columns: 1fr;
+}
+.done-note {
+  background: #eef3e6;
+  color: #4b5e2d;
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: 13px;
+  margin: -6px 0 22px;
+}
+.temp-place {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 18px;
+}
+.marketplace-block {
+  margin-top: 36px;
+}
+.step-complete {
+  margin-top: 26px;
+}
+@media (max-width: 900px) {
+  .app aside nav.step-path {
+    order: 3;
+    width: 100%;
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    overflow-y: visible;
+  }
+  .app aside nav.step-path > button,
+  .path-step > button {
+    font-size: 12px;
+    white-space: nowrap;
+    padding: 7px 10px;
+    width: auto;
+  }
+  .path-step {
+    position: static;
+  }
+  .path-step > button em {
+    display: none;
+  }
+  .path-hint {
+    position: fixed;
+    top: auto;
+    left: 16px;
+    right: 16px;
+    margin-top: 44px;
+  }
+  .app > aside .update-link {
+    display: none;
+  }
+  .readiness strong {
+    font-size: 38px;
+  }
+}
+.journey-next > div > p:not(.eyebrow) {
+  margin-bottom: 18px;
+}
+.journey-next + .admin-list-heading,
+.journey-next + .step-complete {
+  margin-top: 34px;
+}
+.journey-engine {
+  align-items: start;
+}
+.community + .admin-list-heading,
+.feature + .community {
+  margin-top: 26px;
+}
