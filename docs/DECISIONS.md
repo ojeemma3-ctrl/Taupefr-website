@@ -2,6 +2,17 @@
 
 Newest first. Each entry says what was decided, by whom and why. Don't reopen a decision without asking Emmanuel.
 
+## 29 Nov 2026 (round 4): back to the original layout (Emmanuel)
+
+- Returned to the original layout; stage logic decides which sections and tasks show.
+- The one rule (supervisor's correction): the student only sees what fits their current stage.
+- Sidebar in the original style: My journey, then only the sections that fit the stage. Find housing shows while there's no secured place, or when the stage has housing tasks. Administration shows when the stage has admin tasks. Marketplace shows from Stage 3. Community shows from Stage 3, and earlier only for "Connect with students heading to Bordeaux". The student's own name only (no institution), and "Stage X of 5 · X of Y done" instead of a percentage.
+- My journey: "Hi [Name]", "Stage X of 5 · stage name" and "Update my situation"; "Stage progress: X of Y done"; the "Next recommended action" card from the engine; "This stage" cards grouped by section, each linking to its page; a small "Done so far" line with the milestone quick checks (each asks to confirm first, including "I've arrived"). The 8-step rail and the "Bordeaux readiness" percentage are gone.
+- Administration keeps the original card grid ("Your next step", cards with time, "You'll usually need", the step-by-step guide and the official source), for this stage's tasks only. "You'll need" is hedged: requirements vary and the official source decides.
+- Find housing: "Our picks for you" (real platforms, "best for" labels, disclosure, prototype label), the rental file checklist, scam signs, the "Coming with partners" concept card, and "I've found a temporary place" / "I've secured a place" (both ask to confirm). No listings and no "verified".
+- Marketplace and Community keep the original design, all labelled "Sample, for demonstration", built around the give/swap loop. No "+48 students", no faces, no dead buttons.
+- The phone number task sits under Administration (it was under Community and essentials in round 3). The topic umbrellas from rounds 1–3 are no longer shown; the engine underneath is unchanged.
+
 ## 29 Nov 2026 (round 3): structure, guides and community (Emmanuel)
 
 **Business model**

@@ -3285,3 +3285,579 @@ h2.journey-title {
     margin-bottom: 6px;
   }
 }
+
+/* Round 4: original layout restored (styles from main), stage logic decides what shows */
+.journey-next {
+  display: grid;
+  grid-template-columns: 1.55fr 0.75fr;
+  gap: 15px;
+  background: var(--plum);
+  border-radius: 17px;
+  padding: 28px 31px;
+  color: #fff;
+}
+.journey-next .eyebrow {
+  color: #ebd9d1;
+}
+.journey-next h2 {
+  font:
+    32px Georgia,
+    serif;
+  letter-spacing: -1px;
+  margin: 0;
+}
+.journey-next p:not(.eyebrow) {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #eadfd9;
+  max-width: 530px;
+}
+.journey-next .button {
+  background: #fff;
+  color: var(--plum);
+  padding: 12px 14px;
+  font-size: 12px;
+}
+.journey-next aside {
+  border-left: 1px solid #8b6376;
+  padding-left: 20px;
+  align-self: center;
+}
+.journey-next aside b,
+.journey-next aside small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.journey-next aside small {
+  color: #e3d2cb;
+  margin-top: 8px;
+}
+.smart-order {
+  margin-top: 31px;
+}
+.smart-order h2 {
+  font:
+    27px Georgia,
+    serif;
+  letter-spacing: -1px;
+  margin: 0;
+}
+.order-columns {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 11px;
+  margin-top: 17px;
+}
+.order-columns article {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+}
+.order-columns small,
+.order-columns b,
+.order-columns span {
+  display: block;
+}
+.order-columns small {
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--wine);
+  font-weight: bold;
+  font-size: 9px;
+}
+.order-columns b {
+  font-size: 14px;
+  margin: 11px 0 7px;
+}
+.order-columns span {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+.admin-action-system {
+  display: grid;
+  grid-template-columns: 1.55fr 0.8fr;
+  gap: 14px;
+  margin: -10px 0 32px;
+}
+.next-action {
+  position: relative;
+  overflow: hidden;
+  background: var(--plum);
+  color: #fff;
+  border-radius: 16px;
+  padding: 27px 30px;
+}
+.next-action .eyebrow {
+  color: #ead9d1;
+}
+.next-action h2 {
+  font:
+    30px Georgia,
+    serif;
+  letter-spacing: -1px;
+  margin: 0 0 10px;
+}
+.next-action .why {
+  margin: 0;
+  max-width: 580px;
+  color: #f0e6e1;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.next-action .why b {
+  color: #fff;
+}
+.next-number {
+  position: absolute;
+  right: 24px;
+  top: 18px;
+  color: #89657a;
+  font:
+    56px Georgia,
+    serif;
+}
+.next-meta {
+  display: flex;
+  gap: 14px;
+  margin: 18px 0;
+  font-size: 11px;
+  color: #e9dbd3;
+}
+.next-meta b {
+  color: #fff;
+}
+.next-action .button {
+  background: #fff;
+  color: var(--plum);
+  padding: 11px 14px;
+  font-size: 12px;
+}
+.setup-progress {
+  background: #eee4de;
+  border-radius: 16px;
+  padding: 25px;
+}
+.setup-progress strong {
+  display: block;
+  font-size: 16px;
+  line-height: 1.25;
+  margin: 3px 0 20px;
+}
+.setup-progress small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+  margin-top: 12px;
+}
+.admin-list-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  margin-bottom: 17px;
+}
+.admin-list-heading h2 {
+  font:
+    25px Georgia,
+    serif;
+  letter-spacing: -1px;
+  margin: 0;
+}
+.admin-list-heading > small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.admin article {
+  min-height: 310px;
+}
+.admin article.next-card {
+  border-color: #b68a99;
+  box-shadow: 0 5px 18px #6d243a12;
+}
+.admin .status {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: bold;
+}
+.admin .status b {
+  font-size: 14px;
+  color: var(--wine);
+}
+.admin article.complete .status b {
+  color: #62753a;
+}
+.admin .need-list {
+  padding-top: 13px;
+  margin-top: auto;
+}
+.admin .need-list > small {
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+}
+.need-list ul {
+  padding: 0;
+  margin: 6px 0 0;
+  list-style: none;
+  display: grid;
+  gap: 3px;
+}
+.need-list li {
+  font-size: 11px;
+  color: var(--ink);
+}
+.need-list li:before {
+  content: "•";
+  color: var(--wine);
+  margin-right: 6px;
+}
+.admin footer button {
+  font-size: 10px;
+  padding: 9px 10px;
+}
+.admin footer a {
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  .admin-action-system {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .next-action {
+    padding: 24px;
+  }
+  .next-number {
+    font-size: 46px;
+  }
+  .next-meta {
+    flex-direction: column;
+    gap: 5px;
+  }
+  .admin-list-heading {
+    align-items: start;
+    gap: 12px;
+    flex-direction: column;
+  }
+}
+.admin {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 13px;
+}
+.admin article {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 18px;
+  min-height: 235px;
+  display: flex;
+  flex-direction: column;
+}
+.admin article.complete {
+  border-color: #aec18a;
+}
+.admin header,
+.admin footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.admin header > b {
+  color: var(--wine);
+}
+.admin header small {
+  background: var(--sand);
+  padding: 5px 7px;
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.admin h3 {
+  font-size: 17px;
+  margin: 18px 0 7px;
+}
+.admin article > p {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--muted);
+  margin: 0;
+}
+.admin article > div {
+  margin-top: auto;
+  padding-top: 16px;
+}
+.admin article > div small,
+.admin article > div b {
+  display: block;
+  font-size: 10px;
+  color: var(--muted);
+}
+.admin article > div b {
+  font-size: 11px;
+  color: var(--ink);
+  margin-top: 3px;
+}
+.admin footer {
+  margin-top: 16px;
+}
+.admin footer button {
+  border: 0;
+  background: var(--plum);
+  color: #fff;
+  padding: 8px 10px;
+  border-radius: 7px;
+  font-size: 10px;
+  font-weight: bold;
+}
+.admin a {
+  font-size: 10px;
+  color: var(--wine);
+}
+@media (max-width: 900px) {
+  .journey-next {
+    grid-template-columns: 1fr;
+  }
+  .journey-next aside {
+    border-left: 0;
+    border-top: 1px solid #8b6376;
+    padding: 15px 0 0;
+  }
+  .order-columns {
+    grid-template-columns: 1fr;
+  }
+  .admin {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .journey-next {
+    padding: 24px;
+  }
+  .admin {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Round 4: stage-driven pieces in the original look */
+.content > .heading,
+.content > .notice {
+  max-width: none;
+}
+.heading .update-situation {
+  align-self: flex-start;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--plum);
+  border-radius: 10px;
+  padding: 11px 16px;
+  font-weight: bold;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.heading .update-situation:hover {
+  border-color: var(--wine);
+}
+.stage-progress {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: -12px 0 18px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.stage-progress b {
+  color: var(--plum);
+}
+.stage-progress .setup-bar {
+  flex: 1;
+  max-width: 320px;
+}
+.journey-next aside .milestone-action {
+  margin-top: 12px;
+  border: 1px solid #ffffff55;
+  background: transparent;
+  color: #fff;
+  border-radius: 9px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: bold;
+}
+.journey-next aside .milestone-action:hover {
+  background: #ffffff1a;
+}
+.order-columns {
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+}
+.stage-card ul {
+  list-style: none;
+  margin: 4px 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.stage-card li {
+  display: flex;
+  gap: 7px;
+}
+.stage-card li i {
+  font-style: normal;
+  color: var(--wine);
+  width: 12px;
+  flex: none;
+}
+.stage-card li.done {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.stage-card .plain.link {
+  margin-top: auto;
+  padding: 0;
+  text-align: left;
+  font-size: 12px;
+}
+.admin .need-list em {
+  display: block;
+  margin-top: 6px;
+  font-size: 10px;
+  color: var(--muted);
+}
+.admin .card-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.admin .card-foot small {
+  font-size: 10px;
+  color: var(--muted);
+}
+.card-done {
+  font-size: 11px;
+  color: var(--wine);
+  padding: 4px 0;
+  margin-left: auto;
+}
+.admin .sample-label {
+  display: inline-block;
+  margin-bottom: 6px;
+}
+.housing-picks .compare-route ul {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+}
+.housing-picks .compare-route span,
+.housing-picks .compare-route small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.housing-milestones {
+  margin-top: 22px;
+}
+.housing-milestones > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 8px 0;
+}
+.housing-milestones small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.community-ticks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 10px 0 24px;
+}
+.community-ticks .card-done {
+  margin-left: 0;
+}
+@media (max-width: 900px) {
+  .app > aside {
+    flex-wrap: wrap;
+  }
+  .app > aside .avatar,
+  .app > aside .name,
+  .app > aside .help {
+    display: none;
+  }
+  .app aside nav {
+    order: 3;
+    width: 100%;
+    margin: 0;
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+  }
+  .app aside nav button {
+    font-size: 12px;
+    white-space: nowrap;
+    padding: 7px 10px;
+  }
+  .app aside nav span {
+    font-size: 14px;
+    width: 18px;
+  }
+  .app > aside .mini {
+    display: block;
+    margin: 0 0 0 auto;
+    padding: 6px 10px;
+  }
+  .app > aside .mini small,
+  .app > aside .mini > div {
+    display: none;
+  }
+  .app > aside .mini b {
+    margin: 0;
+    font-size: 11px;
+  }
+  .heading {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .stage-progress {
+    margin-top: 0;
+  }
+}
+.housing-guide {
+  max-width: none;
+}
+.next-action h2 {
+  padding-right: 70px;
+}
+.journey-next .button {
+  margin-top: 18px;
+}
+.housing-guide + .admin-list-heading,
+.banner.exchange + .admin-list-heading,
+.community-ticks + .admin-list-heading {
+  margin-top: 36px;
+}
+.housing-milestones {
+  margin-bottom: 8px;
+}
+.feature .button {
+  margin-top: 18px;
+}
+.content > .sample-label + .pills {
+  margin-top: 14px;
+}
+.milestone-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

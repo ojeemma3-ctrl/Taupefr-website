@@ -3,20 +3,23 @@ import { useEffect, useState } from "react";
 import {
   ConfirmMilestone,
   Dashboard,
-  JourneyPanel,
-  openUmbrella,
   stageLabel,
 } from "./components/Dashboard.tsx";
+import {
+  Admin,
+  Community,
+  Housing,
+  Market,
+  type PageProps,
+} from "./components/Sections.tsx";
 import { Assistant } from "./components/Assistant.tsx";
 import { Profile } from "./components/Profile.tsx";
 import { SituationEditor } from "./components/SituationEditor.tsx";
 import { TaskGuide } from "./components/TaskGuide.tsx";
-import { Button, Heading } from "./components/ui.tsx";
+import { Button } from "./components/ui.tsx";
 import { DemoBar, DemoPicker } from "./components/Demo.tsx";
 import type { SampleStudent } from "./content/sample-students.ts";
-import { platformsFor, rentalFile, scamSigns } from "./content/housing.ts";
-import { lastCheckedLabel, sources } from "./content/sources.ts";
-import { tasks, type MilestoneId } from "./content/tasks.ts";
+import { tasks, type MilestoneId, type Task } from "./content/tasks.ts";
 import { displayName, type Situation } from "./lib/situation.ts";
 import {
   actionForMilestone,
@@ -29,15 +32,20 @@ import {
   getStage,
   type Plan,
 } from "./lib/stage-engine.ts";
+import {
+  sectionTitles,
+  stageLine,
+  visibleSections,
+  type Section,
+} from "./lib/sections.ts";
 import { parseSaved, save, useSavedRaw } from "./lib/storage.ts";
 type View =
   | "welcome"
   | "profile"
   | "demo"
   | "dashboard"
-  | "housing"
+  | Section
   | "found"
-  | "community"
   | "settled";
 function Logo() {
   return (
@@ -57,7 +65,10 @@ export default function Home() {
     [asking, setAsking] = useState<JourneyActionId | null>(null),
     [notice, setNotice] = useState<string | null>(null),
     [guideId, setGuideId] = useState<string | null>(null);
-  const nav = (v: View) => setView(v);
+  const nav = (v: View) => {
+    setView(v);
+    setNotice(null);
+  };
   const saved = parseSaved(useSavedRaw());
   // Keep the profile and progress in this browser (see app/lib/storage.ts).
   useEffect(() => {
@@ -117,9 +128,9 @@ export default function Home() {
   const saveEdit = (next: Situation) => {
     setEditing(false);
     if (!situation) return;
+    nav("dashboard");
     setNotice(changeSummary(situation, next, new Set(done)));
     setSituation(next);
-    nav("dashboard");
   };
   const startDemo = (st: SampleStudent) => {
     // Sample data, for demonstration. Never saved in the browser.
@@ -254,18 +265,42 @@ export default function Home() {
         {demoBar}
       </>
     );
+  // The one rule: the student only sees what fits their current stage. A
+  // section that doesn't fit (say, after switching sample students) falls
+  // back to the dashboard.
+  const sections = plan && situation ? visibleSections(plan, situation) : [];
+  const page: View =
+    view !== "dashboard" && !sections.includes(view as Section)
+      ? "dashboard"
+      : view;
+  // Ticking a routine task marks it done. A task tied to a milestone asks
+  // its question instead (docs/PRODUCT_PLAN.md §5).
+  const tick = (task: Task) => {
+    if (done.includes(task.id) || !task.confirms) toggleDone(task.id);
+    else ask(task.confirms);
+  };
+  const pageProps: PageProps | null =
+    plan && situation
+      ? {
+          plan,
+          situation,
+          onGuide: setGuideId,
+          onTick: tick,
+          onAction: setAsking,
+          onOpen: nav,
+        }
+      : null;
   return (
     <>
       <Shell
-        view={view}
+        view={page}
         nav={nav}
         plan={plan}
         situation={situation}
+        sections={sections}
         demo={Boolean(demo)}
-        onAction={setAsking}
-        onEdit={() => setEditing(true)}
       >
-        {notice && view === "dashboard" && (
+        {notice && (
           <p className="notice" role="status">
             {notice}
             <button className="plain" onClick={() => setNotice(null)}>
@@ -273,33 +308,21 @@ export default function Home() {
             </button>
           </p>
         )}
-        {view === "dashboard" && situation && plan && (
+        {page === "dashboard" && situation && plan && (
           <Dashboard
             situation={situation}
             plan={plan}
             onUpdate={() => setEditing(true)}
-            onToggleDone={toggleDone}
+            onAction={setAsking}
             onAsk={ask}
             onGuide={setGuideId}
-            onOpenPlace={nav}
-          />
-        )}{" "}
-        {view === "housing" && (
-          <Housing
-            situation={situation}
-            secured={situation?.accommodation === "secured"}
-            onSecured={() => ask("accommodation_secured")}
-          />
-        )}{" "}
-        {view === "community" && (
-          <Community
-            stage={plan?.stage ?? 0}
-            canConfirmSettled={Boolean(
-              situation?.location === "in_bordeaux" && !situation.settled,
-            )}
-            onSettled={() => ask("feel_settled")}
+            onOpen={nav}
           />
         )}
+        {pageProps && page === "housing" && <Housing {...pageProps} />}
+        {pageProps && page === "admin" && <Admin {...pageProps} />}
+        {pageProps && page === "market" && <Market {...pageProps} />}
+        {pageProps && page === "community" && <Community {...pageProps} />}
       </Shell>
       <Assistant situation={situation} plan={plan} done={done} />
       {guide && situation && (
@@ -338,274 +361,103 @@ export default function Home() {
     </>
   );
 }
+
+const icons: Record<Section, string> = {
+  housing: "⌂",
+  admin: "✓",
+  market: "▦",
+  community: "◉",
+};
+
+/**
+ * The original sidebar: My journey, then only the sections that fit the
+ * current stage. The student's own name, no institution, and the stage
+ * line instead of an invented percentage.
+ */
 function Shell({
   view,
   nav,
   plan,
   situation,
+  sections,
   demo,
-  onAction,
-  onEdit,
   children,
 }: {
   view: View;
   nav: (v: View) => void;
   plan: Plan | null;
   situation: Situation | null;
+  sections: Section[];
   demo: boolean;
-  onAction: (id: JourneyActionId) => void;
-  onEdit: () => void;
   children: React.ReactNode;
 }) {
-  // No menu of stages or sections: everything starts from the plan, and
-  // other screens are reached from the task that needs them. The greeting
-  // lives on the dashboard only; the sidebar holds "My journey".
+  const name = displayName(situation?.name ?? "");
+  const links: [View, string, string][] = [
+    ["dashboard", "⌂", "My journey"],
+    ...sections.map((x): [View, string, string] => [
+      x,
+      icons[x],
+      sectionTitles[x],
+    ]),
+  ];
+  const pct =
+    plan && plan.progress.total
+      ? Math.round((plan.progress.done / plan.progress.total) * 100)
+      : 0;
   return (
     <main className="app">
       <aside>
         <button
           className="logo-home"
           onClick={() => nav("dashboard")}
-          aria-label="Back to my plan"
+          aria-label="My journey"
         >
           <Logo />
         </button>
-        <small className="saved-note">
-          {demo
-            ? "Sample student · not saved"
-            : "Prototype · saved in this browser"}
-        </small>
-        {plan && situation && (
-          <JourneyPanel
-            plan={plan}
-            situation={situation}
-            onAction={onAction}
-            onEdit={onEdit}
-            onPick={(topic) => {
-              nav("dashboard");
-              setTimeout(() => openUmbrella(topic), 50);
-            }}
-            onCommunity={() => nav("community")}
-          />
-        )}
-      </aside>
-      <section className="content">
-        {view !== "dashboard" && (
-          <button
-            className="plain link back-to-plan"
-            onClick={() => nav("dashboard")}
-          >
-            ← Back to my plan
-          </button>
-        )}
-        {children}
-      </section>
-    </main>
-  );
-}
-function Housing({
-  situation,
-  secured,
-  onSecured,
-}: {
-  situation: Situation | null;
-  secured: boolean;
-  onSecured: () => void;
-}) {
-  const [ticked, setTicked] = useState<Set<string>>(new Set());
-  const platforms = platformsFor(situation);
-  const away = situation && situation.location !== "in_bordeaux";
-  return (
-    <>
-      <Heading
-        stage="Housing"
-        title="Let’s find your home."
-        copy="We’ll show you where to look and help you prepare your application."
-      />
-      <section className="housing-guide">
-        <p className="eyebrow">Your best places to search</p>
-        <p className="housing-intro">
-          {away
-            ? "Platforms you can use from abroad come first."
-            : "Now you’re in Bordeaux, you can also visit before you sign."}
-        </p>
-        <div className="housing-options">
-          {platforms.map((p) => {
-            const src = sources[p.source];
-            return (
-              <article key={p.source}>
-                <span className="best-for">{p.bestFor}</span>
-                <h3>{src.name}</h3>
-                <p>{p.copy}</p>
-                <a href={src.url} target="_blank" rel="noreferrer">
-                  Open {src.name} ↗
-                </a>
-                <small>{lastCheckedLabel(src)}</small>
-              </article>
-            );
-          })}
+        <div className="avatar" aria-hidden="true">
+          {(name || "?").charAt(0).toUpperCase()}
         </div>
-        <p className="apply-note">
-          You apply directly with each platform or landlord. TaupeFR isn’t the
-          landlord or guarantor.
-        </p>
-
-        <div className="rental-file">
-          <p className="eyebrow">Your rental file checklist</p>
-          <h2>
-            Get your documents ready ({ticked.size} of {rentalFile.length})
-          </h2>
-          <p>
-            Landlords usually ask for a “dossier de location” (rental file).
-            Having it ready makes you quicker to apply. What’s asked for varies
-            between landlords and platforms.
-          </p>
-          {rentalFile.map((x) => (
-            <label key={x}>
-              <input
-                type="checkbox"
-                checked={ticked.has(x)}
-                onChange={() =>
-                  setTicked((t) => {
-                    const n = new Set(t);
-                    if (n.has(x)) n.delete(x);
-                    else n.add(x);
-                    return n;
-                  })
-                }
-              />
-              <span>{x}</span>
-            </label>
+        <b className="name">
+          {name || "Your plan"}
+          <small>
+            {demo ? "Sample student · not saved" : "Saved in this browser"}
+          </small>
+        </b>
+        <nav>
+          {links.map(([v, i, n]) => (
+            <button
+              onClick={() => nav(v)}
+              className={view === v ? "active" : ""}
+              aria-current={view === v ? "page" : undefined}
+              key={v}
+            >
+              <span>{i}</span>
+              {n}
+            </button>
           ))}
-        </div>
-
-        <div className="alert scam-signs">
-          <b>⚠ Signs of a housing scam</b>
-          <ul>
-            {scamSigns.map((x) => (
-              <li key={x}>{x}</li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="concept-card">
-          <span className="concept-tag">Concept</span>
-          <h3>Coming with partners</h3>
-          <p>
-            Homes from partner platforms, matched to your budget and arrival
-            date. (Concept, not live yet.)
-          </p>
-        </div>
-
-        {!secured && (
-          <button onClick={onSecured} className="wide button">
-            I’ve secured a place <span>→</span>
-          </button>
-        )}
-      </section>
-    </>
-  );
-}
-function Community({
-  stage,
-  canConfirmSettled,
-  onSettled,
-}: {
-  stage: number;
-  canConfirmSettled: boolean;
-  onSettled: () => void;
-}) {
-  // Sample content, for demonstration. The marketplace loop: students who
-  // are leaving pass items on to students who are arriving.
-  const [saved, setSaved] = useState<string[]>([]);
-  const goods = [
-    ["Desk & chair", "€35", "Talence", "▤"],
-    ["Kitchen starter kit", "€18", "Bordeaux", "♨"],
-    ["City bike", "€75", "Pessac", "♢"],
-    ["French textbooks", "Free", "Victoire", "▥"],
-  ];
-  const sections = [
-    {
-      title: "Connect with students heading to Bordeaux",
-      copy: "Meet students making the same move this term. Share tips on housing, travel and the first days.",
-      stages: [1, 2],
-    },
-    {
-      title: "Join student groups",
-      copy: "Student associations, international student groups and language exchanges.",
-      stages: [4],
-    },
-    {
-      title: "Become a guide for newcomers",
-      copy: "Help the next students with what you’ve learned: housing, papers, getting around.",
-      stages: [5],
-    },
-  ];
-  return (
-    <>
-      <Heading
-        stage="Student community"
-        title="You’re not alone."
-        copy="Find your people, and pass things on to the next students."
-      />
-      <p className="sample-label">Sample, for demonstration.</p>
-      <section className="community">
-        {sections.map((c) => (
-          <article
-            key={c.title}
-            className={c.stages.includes(stage) ? "for-you" : ""}
-          >
-            <span>{c.stages.includes(stage) ? "★" : "◌"}</span>
-            <b>{c.title}</b>
-            <p>{c.copy}</p>
-            {c.stages.includes(stage) && <small>For your stage</small>}
-          </article>
-        ))}
-        <article className="emergency">
-          <span>+</span>
-          <b>Emergency numbers in France</b>
-          <p>
-            112 (any emergency), 15 (medical), 17 (police), 18 (fire). Free from
-            any phone.
-          </p>
-        </article>
-      </section>
-      <section className="marketplace">
-        <p className="eyebrow">Student marketplace</p>
-        <h2>Essentials from students leaving Bordeaux.</h2>
-        <p>
-          Students who are leaving pass items on to students who are arriving.
-          When you leave, you can pass yours on too.
-        </p>
-        <p className="sample-label">
-          Sample listings, for demonstration. These items aren’t real.
-        </p>
-        <div className="goods">
-          {goods.map(([n, p, l, i]) => (
-            <article key={n}>
-              <div>{i}</div>
-              <small>{l}</small>
-              <h3>{n}</h3>
-              <b>{p}</b>
-              <button
-                onClick={() => setSaved((x) => (x.includes(n) ? x : [...x, n]))}
-              >
-                {saved.includes(n) ? "Saved ✓" : "Save item"}
-              </button>
-            </article>
-          ))}
-        </div>
-      </section>
-      {canConfirmSettled && (
-        <section className="banner">
-          <div>
-            <p className="eyebrow">When you feel settled</p>
-            <h2>You’re ready to feel at home.</h2>
+        </nav>
+        {plan && (
+          <div className="mini">
+            <small>Your stage</small>
+            <b>{stageLine(plan)}</b>
+            <div>
+              <i style={{ width: `${pct}%` }} />
+            </div>
           </div>
-          <Button onClick={onSettled}>I feel settled</Button>
-        </section>
-      )}
-    </>
+        )}
+        <button
+          className="help"
+          onClick={() =>
+            window.dispatchEvent(
+              new CustomEvent("taupe-context", { detail: {} }),
+            )
+          }
+        >
+          ? Need help?
+        </button>
+      </aside>
+      <section className="content">{children}</section>
+    </main>
   );
 }
 function Celebrate({

@@ -51,7 +51,7 @@ npx tsc --noEmit  # type check
 npx eslint app  # lint the app code (whole-repo lint also scans generated .output/)
 ```
 
-There are no automated tests yet. The plan is Node's built-in test runner for the stage engine (`npm test`), with no new dependencies.
+Tests: `npm test` (Node's built-in runner, no extra dependencies).
 
 ## Layout
 

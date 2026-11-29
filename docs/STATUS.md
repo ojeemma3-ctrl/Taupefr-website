@@ -16,7 +16,8 @@ Last updated: 29 Nov 2026.
 - PR 10 applies Emmanuel's 9 review fixes on top of PR 8 (profile travel question, housing wording and guide, simpler dashboard with topic umbrellas and a progress map). See `docs/DECISIONS.md`, 29 Nov 2026. A separate draft preview PR shows the redesign with the fixes.
 - PR 12 (round 2, on top of PR 10): "My journey" sidebar with milestone actions, "I've arrived" asks where you are, an edit panel for "Update my situation", and a dashboard with only the next step and task umbrellas. A new draft preview PR shows it.
 - PR 14 (round 3, on top of PR 12): one fixed umbrella set, only the top umbrella open, centred column, clickable sidebar umbrellas, real steps in every guide, "Our picks for you" on commercial tasks (prototype, no partnerships), and Community and essentials tasks by stage with a "Student community" page. A new draft preview PR shows it.
-- Next: Emmanuel reviews the new preview; then merge 1 → 8, then 10, 12 and 14, in order. Close the preview drafts after that.
+- PR 16 (round 4, on top of PR 14): back to the original layout (sidebar with My journey, Find housing, Administration, Marketplace, Community; card-based pages), with the stage engine deciding which sections and tasks show. A new draft preview PR shows it.
+- Next: Emmanuel reviews the new preview; then merge 1 → 8, then 10, 12, 14 and 16, in order. Close the preview drafts after that.
 
 ## Pull request plan
 
@@ -35,6 +36,7 @@ Each PR is small, leaves the site working, and waits for Emmanuel's OK (with scr
 | 10 | The 9 review fixes (profile, housing, simpler dashboard) | In review |
 | 12 | Round 2: "My journey" sidebar, "I've arrived", edit panel | In review |
 | 14 | Round 3: umbrellas, guides with picks, community | In review |
+| 16 | Round 4: original layout, stage-driven sections | In review |
 
 ## Known issues in the current code (commit 857bdfb)
 

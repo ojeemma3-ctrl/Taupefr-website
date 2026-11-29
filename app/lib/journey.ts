@@ -13,6 +13,7 @@ export type JourneyActionId =
   | "visa_received"
   | "journey_booked"
   | "arrival"
+  | "accommodation_temporary"
   | "accommodation_secured"
   | "first_days_done"
   | "feel_settled";
@@ -174,6 +175,8 @@ export function dialogFor(id: JourneyActionId, s: Situation): JourneyDialog {
       return yes("Have you received your visa?", id);
     case "journey_booked":
       return yes("Have you booked your travel to Bordeaux?", id);
+    case "accommodation_temporary":
+      return yes("Have you found a temporary place to stay?", id);
     case "accommodation_secured":
       return yes("Have you secured a place to live?", id);
     case "first_days_done":
@@ -188,9 +191,8 @@ const yes = (question: string, milestone: MilestoneId): JourneyDialog => ({
 });
 
 /** The engine's arrival milestones are asked through the single "I've arrived" action. */
-export function actionForMilestone(id: MilestoneId): JourneyActionId | null {
+export function actionForMilestone(id: MilestoneId): JourneyActionId {
   if (id === "arrived_bordeaux" || id === "arrived_france") return "arrival";
-  if (id === "accommodation_temporary") return null;
   return id;
 }
 
