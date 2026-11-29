@@ -4,7 +4,7 @@
 // card of milestone questions, and the progress map. Links and "Last
 // checked" live in the task guides, not here.
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { stageInfo, type MilestoneId, type Task } from "../content/tasks.ts";
 import { displayName, type Situation, type StageId } from "../lib/situation.ts";
 import type { Plan } from "../lib/stage-engine.ts";
@@ -17,7 +17,7 @@ import {
 import { Button, Heading } from "./ui.tsx";
 
 /** Screens a task can point to. They are reached from tasks, not a menu. */
-export type Place = "housing" | "market" | "community";
+export type Place = "housing" | "community";
 
 export const taskPlaces: Partial<
   Record<string, { place: Place; label: string }>
@@ -29,10 +29,21 @@ export const taskPlaces: Partial<
   },
   housing_scams: { place: "housing", label: "See the signs of a housing scam" },
   housing_long_term: { place: "housing", label: "Open the housing guide" },
-  essentials_marketplace: { place: "market", label: "Open the marketplace" },
-  pass_on_items: { place: "market", label: "Open the marketplace" },
-  student_association: { place: "community", label: "Open community" },
-  language_exchange: { place: "community", label: "Open community" },
+  essentials_marketplace: {
+    place: "community",
+    label: "Open the student marketplace",
+  },
+  pass_on_items: { place: "community", label: "Open the student marketplace" },
+  connect_incoming: { place: "community", label: "Open the student community" },
+  connect_travelling: {
+    place: "community",
+    label: "Open the student community",
+  },
+  join_student_groups: {
+    place: "community",
+    label: "Open the student community",
+  },
+  guide_newcomers: { place: "community", label: "Open the student community" },
 };
 
 export const stageLabel = (stage: StageId) =>
@@ -43,10 +54,17 @@ export const stageLabel = (stage: StageId) =>
 /** How many rows each umbrella shows before "+ See all". */
 const FIRST_ROWS = 3;
 
-export const scrollToUmbrella = (topic: string) =>
-  document
-    .getElementById(`umbrella-${topic}`)
-    ?.scrollIntoView({ behavior: "smooth", block: "start" });
+/** Opens an umbrella on the dashboard and scrolls to it (used by the sidebar). */
+export const openUmbrella = (topic: string) => {
+  window.dispatchEvent(new CustomEvent("taupe-umbrella", { detail: topic }));
+  setTimeout(
+    () =>
+      document
+        .getElementById(`umbrella-${topic}`)
+        ?.scrollIntoView({ behavior: "smooth", block: "start" }),
+    60,
+  );
+};
 
 /**
  * "My journey": the one place for the student's situation. Milestones with
@@ -60,10 +78,13 @@ export function JourneyPanel({
   onPick,
   onAction,
   onEdit,
+  onCommunity,
 }: {
   plan: Plan;
   situation: Situation;
   onPick: (topic: string) => void;
+  /** Opens the student community and marketplace page (sample content). */
+  onCommunity: () => void;
   onAction: (id: JourneyActionId) => void;
   onEdit: () => void;
 }) {
@@ -87,7 +108,7 @@ export function JourneyPanel({
         </small>
       </button>
       <div className="journey-body">
-        <p className="eyebrow journey-title">My journey</p>
+        <h2 className="journey-title">My journey</h2>
         <ul className="milestone-list">
           {items.map((m) => (
             <li key={m.id} className={m.done ? "done" : ""}>
@@ -140,6 +161,16 @@ export function JourneyPanel({
             </small>
           </div>
         )}
+        <button
+          className="community-link"
+          onClick={() => {
+            setOpen(false);
+            onCommunity();
+          }}
+        >
+          <span>Student community</span>
+          <small>Sample</small>
+        </button>
       </div>
     </section>
   );
@@ -206,6 +237,16 @@ export function Dashboard({
   onOpenPlace: (place: Place) => void;
 }) {
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  // Only the top-priority umbrella starts open; the others are one-line rows.
+  const [unfold, setUnfold] = useState<Record<string, boolean>>({});
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const topic = (e as CustomEvent<string>).detail;
+      setUnfold((u) => ({ ...u, [topic]: true }));
+    };
+    window.addEventListener("taupe-umbrella", handler);
+    return () => window.removeEventListener("taupe-umbrella", handler);
+  }, []);
   const [ticked, setTicked] = useState<Task | null>(null);
   const { stage, overlay } = plan;
   const name = displayName(situation.name);
@@ -309,12 +350,34 @@ export function Dashboard({
           {umbrellas
             .filter((u) => u.tasks.length > 0)
             .map((u) => {
+              const isOpen = unfold[u.topic] ?? u.current;
+              const toggle = () =>
+                setUnfold((x) => ({ ...x, [u.topic]: !isOpen }));
               const open = expanded.has(u.topic);
               // The first few rows, always including the next step.
               const rows = open
                 ? u.tasks
                 : u.tasks.filter((t, i) => i < FIRST_ROWS || t.id === next?.id);
               const isHousing = u.topic === "housing" && overlay;
+              if (!isOpen)
+                return (
+                  <section
+                    key={u.topic}
+                    id={`umbrella-${u.topic}`}
+                    className="umbrella collapsed"
+                  >
+                    <button
+                      className="umbrella-row"
+                      aria-expanded={false}
+                      onClick={toggle}
+                    >
+                      <span>{u.title}</span>
+                      <small>
+                        {u.status} <i aria-hidden="true">›</i>
+                      </small>
+                    </button>
+                  </section>
+                );
               return (
                 <section
                   key={u.topic}
@@ -325,15 +388,21 @@ export function Dashboard({
                     (isHousing ? " umbrella-housing overlay-" + overlay : "")
                   }
                 >
-                  <header>
+                  <button
+                    className="umbrella-head"
+                    aria-expanded={true}
+                    onClick={toggle}
+                  >
                     <h2>
                       {u.title}
                       {isHousing && overlay === "strong" && (
                         <span className="tag">Top priority</span>
                       )}
                     </h2>
-                    <small>{u.status}</small>
-                  </header>
+                    <small>
+                      {u.status} <i aria-hidden="true">⌄</i>
+                    </small>
+                  </button>
                   {isHousing && (
                     <p className="umbrella-intro">
                       {overlay === "strong"

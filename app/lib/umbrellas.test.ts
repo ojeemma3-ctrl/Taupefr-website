@@ -29,7 +29,7 @@ test("only umbrellas relevant to the stage are shown", () => {
   const { list } = forStudent("ada");
   assert.deepEqual(
     list.map((u) => u.title),
-    ["Housing", "Visa and papers", "Money"],
+    ["Home", "Papers", "Money", "Community and essentials"],
   );
 });
 

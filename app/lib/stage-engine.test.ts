@@ -82,7 +82,7 @@ test("5. feels settled, housing secured → Stage 5, no housing block, Done list
   assert.equal(p.stage, 5);
   assert.equal(p.overlay, null);
   assert.ok(p.done.length > 0);
-  assert.ok(ids(p.done).includes("student_association"));
+  assert.ok(ids(p.done).includes("emergency_numbers"));
 });
 
 test("Ben: not sure about a visa → Stage 1, 'Check whether you need a visa' first after housing", () => {

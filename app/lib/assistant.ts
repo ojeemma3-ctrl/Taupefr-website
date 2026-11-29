@@ -139,7 +139,7 @@ function aboutTask(id: string, task: Task, ctx: AssistantContext): string {
         .map((s) => `${s.name} (${lastCheckedLabel(s).toLowerCase()})`);
       return list.length
         ? `Go through ${list.join(", ")}. The links are in the guide.`
-        : "This is your own choice. Compare options yourself; TaupeFR doesn’t partner with any provider.";
+        : "This is your own choice. Compare a few options and pick what fits you.";
     }
     case "after": {
       const list = ctx.plan?.priorities ?? [];
@@ -177,14 +177,22 @@ const topics: [RegExp, string[]][] = [
   [/budget|money|cash|cost/i, ["budget", "money_for_arrival"]],
   [/journey|flight|train|travel|ticket/i, ["book_journey"]],
   [/regist|enrol|university|welcome/i, ["university_registration"]],
-  [/health|insurance|ehic|card/i, ["health_insurance", "ehic"]],
+  [
+    /health|insurance|ehic|card/i,
+    ["health_insurance", "ehic", "home_insurance"],
+  ],
   [
     /market|furniture|second[- ]hand|swap/i,
     ["essentials_marketplace", "pass_on_items"],
   ],
   [
     /friend|community|association|club|language/i,
-    ["student_association", "language_exchange"],
+    [
+      "connect_incoming",
+      "connect_travelling",
+      "join_student_groups",
+      "guide_newcomers",
+    ],
   ],
   [/emergenc|112|police|ambulance/i, ["emergency_numbers"]],
 ];

@@ -29,5 +29,5 @@ export function appliesNote(task: Task, s: Situation): string {
     return s.accommodation === "temporary"
       ? "You have a temporary place, so this stays on your plan until you find somewhere longer term."
       : "You don’t have housing secured yet, so housing stays at the top of your plan in every stage.";
-  return `This is part of ${stageInfo[task.group].title.toLowerCase()} for most international students. If it doesn’t fit you, you can mark it as done.`;
+  return `This is part of ${stageInfo[task.group].title.replace(/^./, (c) => c.toLowerCase())} for most international students. If it doesn’t fit you, you can mark it as done.`;
 }

@@ -4,7 +4,7 @@ import {
   ConfirmMilestone,
   Dashboard,
   JourneyPanel,
-  scrollToUmbrella,
+  openUmbrella,
   stageLabel,
 } from "./components/Dashboard.tsx";
 import { Assistant } from "./components/Assistant.tsx";
@@ -37,7 +37,6 @@ type View =
   | "dashboard"
   | "housing"
   | "found"
-  | "market"
   | "community"
   | "settled";
 function Logo() {
@@ -292,9 +291,9 @@ export default function Home() {
             onSecured={() => ask("accommodation_secured")}
           />
         )}{" "}
-        {view === "market" && <Market nav={nav} />}{" "}
         {view === "community" && (
           <Community
+            stage={plan?.stage ?? 0}
             canConfirmSettled={Boolean(
               situation?.location === "in_bordeaux" && !situation.settled,
             )}
@@ -364,21 +363,18 @@ function Shell({
   return (
     <main className="app">
       <aside>
-        <Logo />
+        <button
+          className="logo-home"
+          onClick={() => nav("dashboard")}
+          aria-label="Back to my plan"
+        >
+          <Logo />
+        </button>
         <small className="saved-note">
           {demo
             ? "Sample student · not saved"
             : "Prototype · saved in this browser"}
         </small>
-        <nav>
-          <button
-            onClick={() => nav("dashboard")}
-            className={view === "dashboard" ? "active" : ""}
-          >
-            <span>⌂</span>
-            {view === "dashboard" ? "My plan" : "Back to my plan"}
-          </button>
-        </nav>
         {plan && situation && (
           <JourneyPanel
             plan={plan}
@@ -387,12 +383,23 @@ function Shell({
             onEdit={onEdit}
             onPick={(topic) => {
               nav("dashboard");
-              setTimeout(() => scrollToUmbrella(topic), 50);
+              setTimeout(() => openUmbrella(topic), 50);
             }}
+            onCommunity={() => nav("community")}
           />
         )}
       </aside>
-      <section className="content">{children}</section>
+      <section className="content">
+        {view !== "dashboard" && (
+          <button
+            className="plain link back-to-plan"
+            onClick={() => nav("dashboard")}
+          >
+            ← Back to my plan
+          </button>
+        )}
+        {children}
+      </section>
     </main>
   );
 }
@@ -499,7 +506,17 @@ function Housing({
     </>
   );
 }
-function Market({ nav }: { nav: (v: View) => void }) {
+function Community({
+  stage,
+  canConfirmSettled,
+  onSettled,
+}: {
+  stage: number;
+  canConfirmSettled: boolean;
+  onSettled: () => void;
+}) {
+  // Sample content, for demonstration. The marketplace loop: students who
+  // are leaving pass items on to students who are arriving.
   const [saved, setSaved] = useState<string[]>([]);
   const goods = [
     ["Desk & chair", "€35", "Talence", "▤"],
@@ -507,93 +524,41 @@ function Market({ nav }: { nav: (v: View) => void }) {
     ["City bike", "€75", "Pessac", "♢"],
     ["French textbooks", "Free", "Victoire", "▥"],
   ];
-  return (
-    <>
-      <Heading
-        stage="Marketplace"
-        title="Settle into your new home."
-        copy="An idea we’re testing: students passing on useful things to the next students."
-      />
-      <p className="sample-label">
-        Sample listings, for demonstration. These items aren’t real.
-      </p>
-      <section className="goods">
-        {goods.map(([n, p, l, i]) => (
-          <article key={n}>
-            <div>{i}</div>
-            <small>{l}</small>
-            <h3>{n}</h3>
-            <b>{p}</b>
-            <button
-              onClick={() => setSaved((x) => (x.includes(n) ? x : [...x, n]))}
-            >
-              {saved.includes(n) ? "Saved ✓" : "Save item"}
-            </button>
-          </article>
-        ))}
-      </section>
-      <section className="banner exchange">
-        <b>↔</b>
-        <div>
-          <p className="eyebrow">Not just buying</p>
-          <h2>
-            Give, swap and help
-            <br />
-            the next student.
-          </h2>
-        </div>
-        <button onClick={() => nav("community")}>
-          Explore the community →
-        </button>
-      </section>
-    </>
-  );
-}
-function Community({
-  canConfirmSettled,
-  onSettled,
-}: {
-  canConfirmSettled: boolean;
-  onSettled: () => void;
-}) {
-  const cards = [
-    [
-      "⌁",
-      "Student groups",
-      "Course, campus and language groups, often run by students or student associations.",
-    ],
-    [
-      "◌",
-      "Local events",
-      "Meet people over coffee, sport and shared discoveries.",
-    ],
-    ["A", "Language exchange", "Practise French without pressure."],
-    ["⌂", "University communities", "Know where to turn on campus."],
+  const sections = [
+    {
+      title: "Connect with students heading to Bordeaux",
+      copy: "Meet students making the same move this term. Share tips on housing, travel and the first days.",
+      stages: [1, 2],
+    },
+    {
+      title: "Join student groups",
+      copy: "Student associations, international student groups and language exchanges.",
+      stages: [4],
+    },
+    {
+      title: "Become a guide for newcomers",
+      copy: "Help the next students with what you’ve learned: housing, papers, getting around.",
+      stages: [5],
+    },
   ];
   return (
     <>
       <Heading
-        stage="Community"
+        stage="Student community"
         title="You’re not alone."
-        copy="Ideas for finding your people in Bordeaux."
+        copy="Find your people, and pass things on to the next students."
       />
-      <section className="feature">
-        <div>
-          <p className="eyebrow">Idea we’re exploring</p>
-          <h2>Student ambassadors.</h2>
-          <p>
-            We’d like to connect you with students who’ve made the same move.
-            This doesn’t exist yet.
-          </p>
-        </div>
-      </section>
-      <p className="sample-label">Sample ideas, for demonstration.</p>
+      <p className="sample-label">Sample, for demonstration.</p>
       <section className="community">
-        {cards.map(([i, n, c]) => (
-          <article key={n}>
-            <span>{i}</span>
-            <b>{n}</b>
-            <p>{c}</p>
+        {sections.map((c) => (
+          <article
+            key={c.title}
+            className={c.stages.includes(stage) ? "for-you" : ""}
+          >
+            <span>{c.stages.includes(stage) ? "★" : "◌"}</span>
+            <b>{c.title}</b>
+            <p>{c.copy}</p>
+            {c.stages.includes(stage) && <small>For your stage</small>}
           </article>
         ))}
         <article className="emergency">
@@ -604,6 +569,32 @@ function Community({
             any phone.
           </p>
         </article>
+      </section>
+      <section className="marketplace">
+        <p className="eyebrow">Student marketplace</p>
+        <h2>Essentials from students leaving Bordeaux.</h2>
+        <p>
+          Students who are leaving pass items on to students who are arriving.
+          When you leave, you can pass yours on too.
+        </p>
+        <p className="sample-label">
+          Sample listings, for demonstration. These items aren’t real.
+        </p>
+        <div className="goods">
+          {goods.map(([n, p, l, i]) => (
+            <article key={n}>
+              <div>{i}</div>
+              <small>{l}</small>
+              <h3>{n}</h3>
+              <b>{p}</b>
+              <button
+                onClick={() => setSaved((x) => (x.includes(n) ? x : [...x, n]))}
+              >
+                {saved.includes(n) ? "Saved ✓" : "Save item"}
+              </button>
+            </article>
+          ))}
+        </div>
       </section>
       {canConfirmSettled && (
         <section className="banner">
