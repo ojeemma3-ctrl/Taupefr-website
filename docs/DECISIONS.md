@@ -2,6 +2,32 @@
 
 Newest first. Each entry says what was decided, by whom and why. Don't reopen a decision without asking Emmanuel.
 
+## 29 Nov 2026: review fixes after the full redesign preview (Emmanuel)
+
+Emmanuel reviewed PRs 2–8 in the preview and asked for 9 fixes in one PR on top of PR 8.
+
+**Profile**
+- "Have you booked your travel to Bordeaux?" is only asked when the student has their visa or doesn't need one. It's skipped when the visa isn't started, is pending, or the student isn't sure; travel then counts as not booked. The step counter counts only the questions the student sees. Rule: `asksTravel` in `app/lib/situation.ts`.
+- Helper: "For example, your flight or train ticket. This helps us show what to prepare before you leave." Options: "Yes, it's booked" / "Not yet". The matching milestone question uses the same words.
+
+**Housing wording**
+- No more "TaupeFR doesn't list homes" / "doesn't list, check or rent homes". Positive wording instead: task "Find your home: where to look"; intro "We'll show you where to look and help you prepare your application."
+- One small line, only next to the platform links: "You apply directly with each platform or landlord. TaupeFR isn't the landlord or guarantor."
+
+**Housing guide**
+- "Your best places to search": six real platforms (CROUS, Studapart, HousingAnywhere, ImmoJeune, La Carte des Colocs, Leboncoin), each with a "Best for" label. Platforms that work from abroad come first for students not yet in Bordeaux. Links live in `app/content/sources.ts` and stay "Last checked: to be confirmed". The "Best for" labels are our description, not an endorsement or partnership.
+- A rental file checklist the student can tick (not saved), and five "Signs of a housing scam".
+- One concept card: "Coming with partners: homes from partner platforms, matched to your budget and arrival date. (Concept, not live yet.)" No listings, real or fake.
+
+**Dashboard**
+- The name is capitalised ("Hi Janet") and the greeting shows once, on the dashboard only.
+- One highlighted "Your next step" card: title, time estimate, where it's done, one-line why, "Start this step". Every task now has a rough `time` and `where` (estimates, written as "About …").
+- Tasks are grouped under topic umbrellas: Housing, Visa and papers, Health, Money, Getting around, Daily life. Only umbrellas with tasks in the current stage (plus Housing once secured, on the map) appear. Umbrellas are display only: the stage engine is unchanged.
+- Each row has a tick circle (ticks, crosses out, updates counts, with Undo) and opens the guide when clicked. A task tied to a milestone still asks its question instead of ticking. Each umbrella shows 3 rows, then "+ See all".
+- The left sidebar is now a progress map of this stage's umbrellas with their status (✓ Done / Secured / "1 of 3"), the current one highlighted, and one line "Stages 1 to X completed". Future stages are never listed. On phones the map sits under the next step card.
+- Removed duplicates: the sidebar progress box and the stage progress card, the second Ask Taupe button ("Need help?"), the "Useful links" card and the "Last checked" lines on the dashboard (they stay inside the guides). The Done list is replaced by crossed-out rows.
+- All milestone questions (including housing ones and the "ready to move on" suggestion) sit in one compact "Has something changed?" card.
+
 ## 23 Nov 2026: redesign plan approved (Emmanuel)
 
 **Scope and process**

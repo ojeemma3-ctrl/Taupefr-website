@@ -6,7 +6,7 @@ import { glossary } from "../content/glossary.ts";
 import { sources, lastCheckedLabel } from "../content/sources.ts";
 import { stageInfo, tasks, type Task } from "../content/tasks.ts";
 import { appliesNote } from "./applies.ts";
-import type { Situation } from "./situation.ts";
+import { displayName, type Situation } from "./situation.ts";
 import type { Plan } from "./stage-engine.ts";
 
 export type AssistantContext = {
@@ -36,7 +36,9 @@ export function contextLabel(ctx: AssistantContext): string {
 
 export function opening(ctx: AssistantContext): string {
   const task = taskById(ctx.taskId);
-  const name = ctx.situation?.name ? `, ${ctx.situation.name}` : "";
+  const name = ctx.situation?.name
+    ? `, ${displayName(ctx.situation.name)}`
+    : "";
   if (task)
     return `Hi${name}. You’re looking at “${task.title}”. What would help?`;
   if (!ctx.plan)

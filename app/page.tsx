@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import {
   ConfirmMilestone,
   Dashboard,
+  ProgressMap,
+  scrollToUmbrella,
   stageLabel,
 } from "./components/Dashboard.tsx";
 import { Assistant } from "./components/Assistant.tsx";
@@ -11,8 +13,10 @@ import { TaskGuide } from "./components/TaskGuide.tsx";
 import { Button, Heading } from "./components/ui.tsx";
 import { DemoBar, DemoPicker } from "./components/Demo.tsx";
 import type { SampleStudent } from "./content/sample-students.ts";
+import { platformsFor, rentalFile, scamSigns } from "./content/housing.ts";
+import { lastCheckedLabel, sources } from "./content/sources.ts";
 import { tasks, type MilestoneId } from "./content/tasks.ts";
-import type { Situation } from "./lib/situation.ts";
+import { displayName, type Situation } from "./lib/situation.ts";
 import {
   buildPlan,
   confirmMilestone,
@@ -30,23 +34,6 @@ type View =
   | "market"
   | "community"
   | "settled";
-const housingPlatforms = [
-  {
-    name: "CROUS housing",
-    copy: "Public student residences. Check the application dates and whether you can apply from abroad.",
-    url: "https://trouverunlogement.lescrous.fr",
-  },
-  {
-    name: "Studapart",
-    copy: "A private platform for student rentals. Read its terms and fees before you commit.",
-    url: "https://www.studapart.com",
-  },
-  {
-    name: "Other platforms",
-    copy: "Private landlords, agencies and shared-housing sites. Compare carefully and never pay before signing a lease.",
-    url: "",
-  },
-];
 function Logo() {
   return (
     <div className="logo">
@@ -182,7 +169,9 @@ export default function Home() {
                 }}
               >
                 Continue
-                {saved.situation.name ? ` as ${saved.situation.name}` : ""}
+                {saved.situation.name
+                  ? ` as ${displayName(saved.situation.name)}`
+                  : ""}
               </Button>
             ) : null}
             <Button
@@ -266,7 +255,7 @@ export default function Home() {
         view={view}
         nav={nav}
         plan={plan}
-        name={situation?.name}
+        situation={situation}
         demo={Boolean(demo)}
       >
         {notice && view === "dashboard" && (
@@ -285,10 +274,12 @@ export default function Home() {
             onToggleDone={toggleDone}
             onAsk={setAsking}
             onGuide={setGuideId}
+            onOpenPlace={nav}
           />
         )}{" "}
         {view === "housing" && (
           <Housing
+            situation={situation}
             secured={situation?.accommodation === "secured"}
             onSecured={() => setAsking("accommodation_secured")}
           />
@@ -341,31 +332,29 @@ function Shell({
   view,
   nav,
   plan,
-  name,
+  situation,
   demo,
   children,
 }: {
   view: View;
   nav: (v: View) => void;
   plan: Plan | null;
-  name?: string;
+  situation: Situation | null;
   demo: boolean;
   children: React.ReactNode;
 }) {
   // No menu of stages or sections: everything starts from the plan, and
-  // other screens are reached from the task that needs them.
+  // other screens are reached from the task that needs them. The greeting
+  // lives on the dashboard only; the sidebar holds the progress map.
   return (
     <main className="app">
       <aside>
         <Logo />
-        <b className="name">
-          {name ? `Hi ${name}` : "Hi there"}
-          <small>
-            {demo
-              ? "Sample student · not saved"
-              : "Prototype · saved in this browser"}
-          </small>
-        </b>
+        <small className="saved-note">
+          {demo
+            ? "Sample student · not saved"
+            : "Prototype · saved in this browser"}
+        </small>
         <nav>
           <button
             onClick={() => nav("dashboard")}
@@ -375,79 +364,116 @@ function Shell({
             {view === "dashboard" ? "My plan" : "Back to my plan"}
           </button>
         </nav>
-        {plan && plan.stage !== 0 && (
-          <div className="mini">
-            <small>Stage {plan.stage} of 5</small>
-            <b>
-              {plan.progress.done} of {plan.progress.total} done
-            </b>
-          </div>
+        {plan && situation && plan.stage !== 0 && (
+          <ProgressMap
+            className="map-side"
+            plan={plan}
+            situation={situation}
+            onPick={(topic) => {
+              nav("dashboard");
+              setTimeout(() => scrollToUmbrella(topic), 50);
+            }}
+          />
         )}
-        <button
-          className="help"
-          onClick={() =>
-            window.dispatchEvent(
-              new CustomEvent("taupe-context", { detail: {} }),
-            )
-          }
-        >
-          ? Need help?
-        </button>
       </aside>
       <section className="content">{children}</section>
     </main>
   );
 }
 function Housing({
+  situation,
   secured,
   onSecured,
 }: {
+  situation: Situation | null;
   secured: boolean;
   onSecured: () => void;
 }) {
+  const [ticked, setTicked] = useState<Set<string>>(new Set());
+  const platforms = platformsFor(situation);
+  const away = situation && situation.location !== "in_bordeaux";
   return (
     <>
       <Heading
         stage="Housing"
         title="Let’s find your home."
-        copy="Housing is offered by CROUS and other platforms. TaupeFR helps you search safely; it doesn’t list, check or rent homes."
+        copy="We’ll show you where to look and help you prepare your application."
       />
       <section className="housing-guide">
-        <div className="alert">
-          <b>⚠ Avoid housing scams</b>
-          <span>
-            Be careful with any offer that asks for money before you have seen
-            the place (or someone you trust has) and signed a lease. Be wary of
-            prices far below the area, pressure to decide fast, or requests to
-            pay by money transfer.
-          </span>
-        </div>
-        <p className="sample-label">
-          Where students often search · links to be checked
+        <p className="eyebrow">Your best places to search</p>
+        <p className="housing-intro">
+          {away
+            ? "Platforms you can use from abroad come first."
+            : "Now you’re in Bordeaux, you can also visit before you sign."}
         </p>
         <div className="housing-options">
-          {housingPlatforms.map((h) => (
-            <article key={h.name}>
-              <h3>{h.name}</h3>
-              <p>{h.copy}</p>
-              {h.url && (
-                <a href={h.url} target="_blank" rel="noreferrer">
-                  Open {h.name} ↗
+          {platforms.map((p) => {
+            const src = sources[p.source];
+            return (
+              <article key={p.source}>
+                <span className="best-for">{p.bestFor}</span>
+                <h3>{src.name}</h3>
+                <p>{p.copy}</p>
+                <a href={src.url} target="_blank" rel="noreferrer">
+                  Open {src.name} ↗
                 </a>
-              )}
-              <small>Last checked: to be confirmed</small>
-            </article>
+                <small>{lastCheckedLabel(src)}</small>
+              </article>
+            );
+          })}
+        </div>
+        <p className="apply-note">
+          You apply directly with each platform or landlord. TaupeFR isn’t the
+          landlord or guarantor.
+        </p>
+
+        <div className="rental-file">
+          <p className="eyebrow">Your rental file checklist</p>
+          <h2>
+            Get your documents ready ({ticked.size} of {rentalFile.length})
+          </h2>
+          <p>
+            Landlords usually ask for a “dossier de location” (rental file).
+            Having it ready makes you quicker to apply. What’s asked for varies
+            between landlords and platforms.
+          </p>
+          {rentalFile.map((x) => (
+            <label key={x}>
+              <input
+                type="checkbox"
+                checked={ticked.has(x)}
+                onChange={() =>
+                  setTicked((t) => {
+                    const n = new Set(t);
+                    if (n.has(x)) n.delete(x);
+                    else n.add(x);
+                    return n;
+                  })
+                }
+              />
+              <span>{x}</span>
+            </label>
           ))}
         </div>
-        <div className="landlord-docs">
-          <p className="eyebrow">What landlords usually ask for</p>
+
+        <div className="alert scam-signs">
+          <b>⚠ Signs of a housing scam</b>
+          <ul>
+            {scamSigns.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="concept-card">
+          <span className="concept-tag">Concept</span>
+          <h3>Coming with partners</h3>
           <p>
-            Often: an ID document, proof of studies, proof of income or funds,
-            and a guarantor. Requirements vary between landlords and platforms.
-            Guarantor schemes such as Visale exist; check whether you are
-            eligible on the official site.
+            Homes from partner platforms, matched to your budget and arrival
+            date. (Concept, not live yet.)
           </p>
         </div>
+
         {!secured && (
           <button onClick={onSecured} className="wide button">
             I’ve secured a place <span>→</span>

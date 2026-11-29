@@ -1,21 +1,23 @@
-// The student's main workspace (docs/PRODUCT_PLAN.md §6). One screen whose
-// content comes from the stage engine: stage, housing block, priorities,
-// progress, milestone questions, official links and a compact Done list.
+// The student's main workspace (docs/PRODUCT_PLAN.md §6, simplified on
+// 29 Nov 2026). One screen whose content comes from the stage engine: the
+// next step, the stage's tasks grouped under topic umbrellas, one compact
+// card of milestone questions, and the progress map. Links and "Last
+// checked" live in the task guides, not here.
 
 import { useState } from "react";
-import {
-  sources,
-  lastCheckedLabel,
-  type SourceId,
-} from "../content/sources.ts";
 import {
   milestones,
   stageInfo,
   type MilestoneId,
   type Task,
 } from "../content/tasks.ts";
-import type { Situation, StageId } from "../lib/situation.ts";
+import { displayName, type Situation, type StageId } from "../lib/situation.ts";
 import type { Plan } from "../lib/stage-engine.ts";
+import {
+  oneLineWhy,
+  stagesCompletedLine,
+  umbrellasFor,
+} from "../lib/umbrellas.ts";
 import { Button, Heading } from "./ui.tsx";
 
 /** Screens a task can point to. They are reached from tasks, not a menu. */
@@ -25,6 +27,11 @@ export const taskPlaces: Partial<
   Record<string, { place: Place; label: string }>
 > = {
   housing_search: { place: "housing", label: "Open the housing guide" },
+  housing_documents: {
+    place: "housing",
+    label: "Open the rental file checklist",
+  },
+  housing_scams: { place: "housing", label: "See the signs of a housing scam" },
   housing_long_term: { place: "housing", label: "Open the housing guide" },
   essentials_marketplace: { place: "market", label: "Open the marketplace" },
   pass_on_items: { place: "market", label: "Open the marketplace" },
@@ -59,56 +66,96 @@ const situationSummary = (s: Situation) => [
   }[s.accommodation],
 ];
 
-function SourceLinks({ ids }: { ids: SourceId[] }) {
-  const list = ids.filter((id) => sources[id].url);
-  if (!list.length) return null;
+/** How many rows each umbrella shows before "+ See all". */
+const FIRST_ROWS = 3;
+
+export const scrollToUmbrella = (topic: string) =>
+  document
+    .getElementById(`umbrella-${topic}`)
+    ?.scrollIntoView({ behavior: "smooth", block: "start" });
+
+/** The progress map: this stage's umbrellas only, never future stages. */
+export function ProgressMap({
+  plan,
+  situation,
+  onPick,
+  className = "",
+}: {
+  plan: Plan;
+  situation: Situation;
+  onPick: (topic: string) => void;
+  className?: string;
+}) {
+  const list = umbrellasFor(plan, situation);
   return (
-    <ul className="source-links">
-      {list.map((id) => (
-        <li key={id}>
-          <a href={sources[id].url} target="_blank" rel="noreferrer">
-            {sources[id].name} ↗
-          </a>
-          <small>{lastCheckedLabel(sources[id])}</small>
-        </li>
-      ))}
-    </ul>
+    <section className={"progress-map " + className} aria-label="Your progress">
+      <p className="eyebrow">Stage {plan.stage} of 5</p>
+      <b>{stageInfo[plan.stage].title}</b>
+      <ol>
+        {list.map((u) => (
+          <li key={u.topic}>
+            <button
+              className={
+                (u.current ? "current " : "") +
+                (u.status === "✓ Done" || u.status === "Secured"
+                  ? "complete"
+                  : "")
+              }
+              aria-current={u.current ? "step" : undefined}
+              onClick={() => onPick(u.topic)}
+            >
+              <span>{u.title}</span>
+              <small>
+                {u.current ? "You’re here · " + u.status : u.status}
+              </small>
+            </button>
+          </li>
+        ))}
+      </ol>
+      <small className="stages-line">{stagesCompletedLine(plan.stage)}</small>
+    </section>
   );
 }
 
 function TaskRow({
   task,
-  onDone,
-  onAsk,
+  done,
+  next,
+  onTick,
   onGuide,
 }: {
   task: Task;
-  onDone: (id: string) => void;
-  onAsk: (id: MilestoneId) => void;
+  done: boolean;
+  next: boolean;
+  onTick: (task: Task) => void;
   onGuide: (id: string) => void;
 }) {
   return (
-    <li className="task-row">
-      <div className="task-main">
-        <div>
-          {task.doFirst && <span className="tag">Do first</span>}
-          <h3>{task.title}</h3>
-          <p>{task.summary}</p>
-        </div>
-        <div className="task-actions">
-          <button className="plain" onClick={() => onGuide(task.id)}>
-            Open guide
-          </button>
-          <button
-            className="mark"
-            onClick={() =>
-              task.confirms ? onAsk(task.confirms) : onDone(task.id)
-            }
-          >
-            {task.confirms ? "I’ve done this" : "Mark as done"}
-          </button>
-        </div>
-      </div>
+    <li
+      className={
+        "task-row" + (done ? " is-done" : "") + (next ? " is-next" : "")
+      }
+    >
+      <button
+        className="tick"
+        role="checkbox"
+        aria-checked={done}
+        aria-label={
+          done ? `Undo: ${task.title}` : `Mark as done: ${task.title}`
+        }
+        onClick={() => onTick(task)}
+      >
+        {done ? "✓" : ""}
+      </button>
+      <button className="row-open" onClick={() => onGuide(task.id)}>
+        <span className="row-title">{task.title}</span>
+        <small>
+          {task.time} · {task.where}
+        </small>
+      </button>
+      <span className="row-arrow" aria-hidden="true">
+        ›
+      </span>
     </li>
   );
 }
@@ -120,6 +167,7 @@ export function Dashboard({
   onToggleDone,
   onAsk,
   onGuide,
+  onOpenPlace,
 }: {
   situation: Situation;
   plan: Plan;
@@ -127,13 +175,16 @@ export function Dashboard({
   onToggleDone: (id: string) => void;
   onAsk: (id: MilestoneId) => void;
   onGuide: (id: string) => void;
+  onOpenPlace: (place: Place) => void;
 }) {
-  const [hideSuggestion, setHideSuggestion] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const [ticked, setTicked] = useState<Task | null>(null);
   const { stage, overlay } = plan;
+  const name = displayName(situation.name);
   const header = (
     <Heading
       stage={stageLabel(stage)}
-      title={situation.name ? `Hi ${situation.name}` : "Hi there"}
+      title={name ? `Hi ${name}` : "Hi there"}
       copy={stageInfo[stage].meaning}
       action={
         <button className="update-situation" onClick={onUpdate}>
@@ -159,151 +210,171 @@ export function Dashboard({
       </>
     );
 
-  const stageTasks = plan.priorities.filter((t) => t.group !== "housing");
-  const rowProps = { onDone: onToggleDone, onAsk, onGuide };
-  const suggestion =
-    plan.suggestion && plan.suggestion.id !== hideSuggestion
-      ? plan.suggestion
-      : null;
-  const otherMilestones = plan.milestones.filter(
-    (m) => m.group !== "housing" && m.id !== suggestion?.id,
-  );
-  const housingQuestions = plan.milestones.filter((m) => m.group === "housing");
-  const linkIds = [...new Set(plan.priorities.flatMap((t) => t.sources))]
-    .filter((id) => sources[id].url)
-    .slice(0, 6);
-  const pct = plan.progress.total
-    ? Math.round((plan.progress.done / plan.progress.total) * 100)
-    : 0;
+  const doneIds = new Set(plan.done.map((t) => t.id));
+  const next = plan.priorities[0] ?? null;
+  const umbrellas = umbrellasFor(plan, situation);
+  // Ticking a routine task marks it done (with Undo). A task tied to a
+  // milestone asks its question instead (docs/PRODUCT_PLAN.md §5).
+  const tick = (task: Task) => {
+    if (doneIds.has(task.id)) {
+      onToggleDone(task.id);
+      setTicked(null);
+    } else if (task.confirms) onAsk(task.confirms);
+    else {
+      onToggleDone(task.id);
+      setTicked(task);
+    }
+  };
+  // One compact card for every milestone question, the suggested one first.
+  const questions = [
+    ...(plan.suggestion ? [plan.suggestion] : []),
+    ...plan.milestones.filter((m) => m.id !== plan.suggestion?.id),
+  ];
 
   return (
     <>
       {header}
-      {suggestion && (
-        <section className="suggestion">
-          <div>
-            <p className="eyebrow">Looks like you’re ready</p>
-            <h2>{suggestion.question}</h2>
-            <p>
-              You’ve done the tasks for this stage. Your plan only moves on if
-              you say yes.
+      {ticked && doneIds.has(ticked.id) && (
+        <p className="notice undo" role="status">
+          <span>✓ “{ticked.title}” marked as done.</span>
+          <button
+            className="plain"
+            onClick={() => {
+              onToggleDone(ticked.id);
+              setTicked(null);
+            }}
+          >
+            Undo
+          </button>
+        </p>
+      )}
+      <section className="next-step">
+        <p className="eyebrow">Your next step</p>
+        {next ? (
+          <>
+            <h2>{next.title}</h2>
+            <p className="next-meta">
+              <span>⏱ {next.time}</span>
+              <span>⌖ {next.where}</span>
             </p>
-          </div>
-          <div className="suggestion-actions">
-            <button className="mark" onClick={() => onAsk(suggestion.id)}>
-              Answer
+            <p className="next-why">{oneLineWhy(next)}</p>
+            <button className="mark" onClick={() => onGuide(next.id)}>
+              Start this step →
             </button>
-            <button
-              className="plain"
-              onClick={() => setHideSuggestion(suggestion.id)}
-            >
-              Not now
-            </button>
-          </div>
-        </section>
-      )}
-      {overlay && (
-        <section className={"housing-priority " + overlay}>
-          <p className="eyebrow">
-            {overlay === "strong" ? "Top priority · Housing" : "Housing"}
-          </p>
-          <h2>
-            {overlay === "strong"
-              ? "Sort your housing early."
-              : "You have a temporary place. Keep looking."}
-          </h2>
-          <p>
-            {overlay === "strong"
-              ? "Many later steps ask for an address; some accept a temporary one. Check the official source. TaupeFR doesn’t list, check or rent homes."
-              : "A temporary place is a good start. Some later steps, such as CAF housing aid, usually ask about your main home."}
-          </p>
-          <ul className="task-list">
-            {plan.housing.map((t) => (
-              <TaskRow key={t.id} task={t} {...rowProps} />
-            ))}
-          </ul>
-          <div className="housing-questions">
-            {housingQuestions.map((m) => (
-              <button key={m.id} onClick={() => onAsk(m.id)}>
-                {m.question}
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
+          </>
+        ) : (
+          <>
+            <h2>You’ve done everything on your list for this stage.</h2>
+            <p className="next-why">
+              When you’re ready, answer the question below. Your plan only moves
+              on if you say yes.
+            </p>
+          </>
+        )}
+      </section>
+      <ProgressMap
+        className="map-inline"
+        plan={plan}
+        situation={situation}
+        onPick={scrollToUmbrella}
+      />
       <div className="plan-grid">
-        <section className="priorities">
-          <p className="eyebrow">Your priorities</p>
-          <h2>What matters now.</h2>
-          {stageTasks.length ? (
-            <ul className="task-list">
-              {stageTasks.map((t) => (
-                <TaskRow key={t.id} task={t} {...rowProps} />
-              ))}
-            </ul>
-          ) : (
-            <p className="empty">
-              You’ve done everything on your list for this stage.
-            </p>
-          )}
-          {plan.done.length > 0 && (
-            <details className="done-list">
-              <summary>Done ({plan.done.length})</summary>
-              <ul>
-                {plan.done.map((t) => (
-                  <li key={t.id}>
-                    <span>✓ {t.title}</span>
+        <section className="umbrellas">
+          {umbrellas
+            .filter((u) => u.tasks.length > 0)
+            .map((u) => {
+              const open = expanded.has(u.topic);
+              // The first few rows, always including the next step.
+              const rows = open
+                ? u.tasks
+                : u.tasks.filter((t, i) => i < FIRST_ROWS || t.id === next?.id);
+              const isHousing = u.topic === "housing" && overlay;
+              return (
+                <section
+                  key={u.topic}
+                  id={`umbrella-${u.topic}`}
+                  className={
+                    "umbrella" +
+                    (u.current ? " current" : "") +
+                    (isHousing ? " umbrella-housing overlay-" + overlay : "")
+                  }
+                >
+                  <header>
+                    <h2>
+                      {u.title}
+                      {isHousing && overlay === "strong" && (
+                        <span className="tag">Top priority</span>
+                      )}
+                    </h2>
+                    <small>{u.status}</small>
+                  </header>
+                  {isHousing && (
+                    <p className="umbrella-intro">
+                      {overlay === "strong"
+                        ? "We’ll show you where to look and help you prepare your application."
+                        : "You have a temporary place. We’ll help you find somewhere longer term."}{" "}
+                      <button
+                        className="plain link"
+                        onClick={() => onOpenPlace("housing")}
+                      >
+                        Open the housing guide →
+                      </button>
+                    </p>
+                  )}
+                  <ul className="task-list">
+                    {rows.map((t) => (
+                      <TaskRow
+                        key={t.id}
+                        task={t}
+                        done={doneIds.has(t.id)}
+                        next={t.id === next?.id}
+                        onTick={tick}
+                        onGuide={onGuide}
+                      />
+                    ))}
+                  </ul>
+                  {(open || rows.length < u.tasks.length) && (
                     <button
-                      className="plain"
-                      onClick={() => onToggleDone(t.id)}
+                      className="plain see-all"
+                      onClick={() =>
+                        setExpanded((e) => {
+                          const n = new Set(e);
+                          if (n.has(u.topic)) n.delete(u.topic);
+                          else n.add(u.topic);
+                          return n;
+                        })
+                      }
                     >
-                      Undo
+                      {open
+                        ? "Show less"
+                        : `+ See all (${u.tasks.length - rows.length} more)`}
                     </button>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          )}
+                  )}
+                </section>
+              );
+            })}
         </section>
         <aside className="plan-side">
-          <div className="progress-card">
-            <p className="eyebrow">Progress in this stage</p>
-            <b>
-              {plan.progress.done} of {plan.progress.total} done
-            </b>
-            <div className="setup-bar">
-              <i style={{ width: `${pct}%` }} />
-            </div>
-            <small>
-              {stage === 1
-                ? "Housing tasks count here while you prepare."
-                : "Only this stage’s tasks count here."}
-            </small>
-          </div>
-          {otherMilestones.length > 0 && (
+          {questions.length > 0 && (
             <div className="milestones">
               <p className="eyebrow">Has something changed?</p>
-              {otherMilestones.map((m) => (
-                <button key={m.id} onClick={() => onAsk(m.id)}>
+              {questions.map((m) => (
+                <button
+                  key={m.id}
+                  className={m.id === plan.suggestion?.id ? "suggested" : ""}
+                  onClick={() => onAsk(m.id)}
+                >
                   {m.question}
                   <span>→</span>
                 </button>
               ))}
+              <small>Your plan only changes if you say yes.</small>
             </div>
           )}
           <div className="situation-card">
             <p className="eyebrow">Your situation</p>
             <b>{situationSummary(situation).join(" · ")}</b>
-            <button className="plain link" onClick={onUpdate}>
-              Update my situation →
-            </button>
           </div>
-          {linkIds.length > 0 && (
-            <div className="links-card">
-              <p className="eyebrow">Useful links for now</p>
-              <SourceLinks ids={linkIds} />
-            </div>
-          )}
         </aside>
       </div>
     </>

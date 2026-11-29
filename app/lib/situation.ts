@@ -39,3 +39,25 @@ export const emptySituation: Situation = {
 };
 
 export const needsVisa = (s: Situation) => s.visaNeeded === "yes";
+
+/**
+ * The travel question is only asked once the student can actually travel:
+ * they have their visa, or they don't need one. Otherwise travel counts as
+ * not booked (docs/DECISIONS.md, 29 Nov 2026).
+ */
+export const asksTravel = (s: Situation) =>
+  s.admission === "accepted" &&
+  s.location !== "in_bordeaux" &&
+  (s.visaNeeded === "no" ||
+    (s.visaNeeded === "yes" && s.visaStatus === "received"));
+
+/** Capitalise each part of a first name: "janet" → "Janet", "anne-marie" → "Anne-Marie". */
+export const displayName = (name?: string) =>
+  name
+    ? name
+        .trim()
+        .replace(
+          /(^|[\s'’-])(\p{L})/gu,
+          (_, sep: string, ch: string) => sep + ch.toLocaleUpperCase(),
+        )
+    : "";

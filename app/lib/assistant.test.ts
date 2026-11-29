@@ -24,7 +24,7 @@ test("says plainly it is not a real AI", () => {
 test("'what next' differs by student and follows their plan", () => {
   const ada = reply(ctxFor("ada"), { quick: "next" });
   const chi = reply(ctxFor("chi"), { quick: "next" });
-  assert.match(ada, /housing search/i);
+  assert.match(ada, /Find your home: where to look/);
   assert.match(ada, /don’t have a place secured/);
   assert.match(chi, /Book your journey/);
   assert.notEqual(ada, chi);
