@@ -12,7 +12,7 @@ import { lastCheckedLabel, sources } from "../content/sources.ts";
 import type { MilestoneId, Task } from "../content/tasks.ts";
 import { appliesNote } from "../lib/applies.ts";
 import type { Situation } from "../lib/situation.ts";
-import { taskPlaces, type Place } from "./Dashboard.tsx";
+import { taskPlaces, type Section as Place } from "../lib/sections.ts";
 
 export function TaskGuide({
   task,
