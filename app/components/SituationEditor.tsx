@@ -5,7 +5,8 @@
 import { useState } from "react";
 import { previewLine } from "../lib/journey.ts";
 import { finishSituation, visibleQuestions } from "../lib/profile-questions.ts";
-import type { Situation } from "../lib/situation.ts";
+import type { HousingPrefs, Situation } from "../lib/situation.ts";
+import { PrefsFields } from "./PrefsFields.tsx";
 
 export function SituationEditor({
   initial,
@@ -18,10 +19,11 @@ export function SituationEditor({
 }) {
   const [draft, setDraft] = useState<Situation>(initial);
   const [name, setName] = useState(initial.name ?? "");
+  const [prefs, setPrefs] = useState<HousingPrefs>(initial.prefs ?? {});
   // The same rules as sign-up decide which rows show (visa status only if a
   // visa is needed; travel only once the visa is sorted and not in Bordeaux).
   const rows = visibleQuestions(draft, "update");
-  const result = finishSituation(draft, name);
+  const result = { ...finishSituation(draft, name), prefs };
   return (
     <div className="editor-backdrop" onClick={onCancel}>
       <aside
@@ -74,6 +76,10 @@ export function SituationEditor({
               </div>
             </fieldset>
           ))}
+          <div className="editor-prefs">
+            <p className="eyebrow">What you’re looking for (housing)</p>
+            <PrefsFields value={prefs} onChange={setPrefs} />
+          </div>
         </div>
         <footer>
           <p className="editor-preview" role="status">

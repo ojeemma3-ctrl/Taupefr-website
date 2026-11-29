@@ -1,17 +1,14 @@
 "use client";
 import { useEffect, useState } from "react";
+import { ConfirmMilestone, Dashboard } from "./components/Dashboard.tsx";
 import {
-  ConfirmMilestone,
-  Dashboard,
-  stageLabel,
-} from "./components/Dashboard.tsx";
-import {
-  Admin,
-  Community,
-  Housing,
-  Market,
-  type PageProps,
-} from "./components/Sections.tsx";
+  AdminPage,
+  AdmissionPage,
+  CommunityPage,
+  HousingPage,
+  SettlingPage,
+  type StepPageProps,
+} from "./components/StepPages.tsx";
 import { Assistant } from "./components/Assistant.tsx";
 import { Profile } from "./components/Profile.tsx";
 import { SituationEditor } from "./components/SituationEditor.tsx";
@@ -20,6 +17,7 @@ import { Button } from "./components/ui.tsx";
 import { DemoBar, DemoPicker } from "./components/Demo.tsx";
 import type { SampleStudent } from "./content/sample-students.ts";
 import { tasks, type MilestoneId, type Task } from "./content/tasks.ts";
+import { prefLabel } from "./content/prefs.ts";
 import { displayName, type Situation } from "./lib/situation.ts";
 import {
   actionForMilestone,
@@ -33,18 +31,19 @@ import {
   type Plan,
 } from "./lib/stage-engine.ts";
 import {
-  sectionTitles,
-  stageLine,
-  visibleSections,
-  type Section,
-} from "./lib/sections.ts";
+  currentStep,
+  stepProgress,
+  stepsFor,
+  type Step,
+  type StepId,
+} from "./lib/steps.ts";
 import { parseSaved, save, useSavedRaw } from "./lib/storage.ts";
 type View =
   | "welcome"
   | "profile"
   | "demo"
   | "dashboard"
-  | Section
+  | StepId
   | "found"
   | "settled";
 function Logo() {
@@ -97,29 +96,31 @@ export default function Home() {
   const answer = (id: MilestoneId | null) => {
     setAsking(null);
     if (!situation) return;
-    const before = getStage(situation);
+    const before = currentStep(situation);
     if (!id) {
-      setNotice(`No change. You’re still in ${stageLabel(before)}.`);
+      setNotice(`No change. You’re still on ${before.title}.`);
       return;
     }
     const next = confirmMilestone(situation, id);
     setSituation(next);
-    const after = getStage(next);
+    const after = currentStep(next);
     if (id === "accommodation_secured" && view === "housing") {
       setNotice(null);
       nav("found");
       return;
     }
-    if (id === "feel_settled" && view === "community") {
+    if (id === "feel_settled" && view === "settling") {
       setNotice(null);
       nav("settled");
       return;
     }
     if (view !== "dashboard") nav("dashboard");
     setNotice(
-      after !== before
-        ? `Your plan has moved on. You’re now in ${stageLabel(after)}.`
-        : "Thanks. Your plan has been updated.",
+      after.id !== before.id
+        ? `${before.title} is done ✓. Your next step is open: ${after.title}.`
+        : getStage(next) !== getStage(situation)
+          ? `Thanks. Your plan has moved on within ${after.title}.`
+          : "Thanks. Your plan has been updated.",
     );
   };
   // First-time students answer the sign-up questions; afterwards the
@@ -265,12 +266,13 @@ export default function Home() {
         {demoBar}
       </>
     );
-  // The one rule: the student only sees what fits their current stage. A
-  // section that doesn't fit (say, after switching sample students) falls
+  // The step path: done steps stay open to look back, later steps are
+  // locked. A locked step (say, after switching sample students) falls
   // back to the dashboard.
-  const sections = plan && situation ? visibleSections(plan, situation) : [];
+  const steps = situation ? stepsFor(situation) : [];
+  const stepOfView = steps.find((x) => x.id === view);
   const page: View =
-    view !== "dashboard" && !sections.includes(view as Section)
+    view !== "dashboard" && (!stepOfView || stepOfView.state === "locked")
       ? "dashboard"
       : view;
   // Ticking a routine task marks it done. A task tied to a milestone asks
@@ -279,14 +281,18 @@ export default function Home() {
     if (done.includes(task.id) || !task.confirms) toggleDone(task.id);
     else ask(task.confirms);
   };
-  const pageProps: PageProps | null =
-    plan && situation
+  const pageProps: StepPageProps | null =
+    plan && situation && stepOfView
       ? {
           plan,
           situation,
+          step: stepOfView,
           onGuide: setGuideId,
           onTick: tick,
           onAction: setAsking,
+          onSavePrefs: (prefs) =>
+            setSituation((x) => (x ? { ...x, prefs } : x)),
+          onUpdate: () => setEditing(true),
           onOpen: nav,
         }
       : null;
@@ -297,8 +303,10 @@ export default function Home() {
         nav={nav}
         plan={plan}
         situation={situation}
-        sections={sections}
+        steps={steps}
         demo={Boolean(demo)}
+        onAction={setAsking}
+        onUpdate={() => setEditing(true)}
       >
         {notice && (
           <p className="notice" role="status">
@@ -314,15 +322,18 @@ export default function Home() {
             plan={plan}
             onUpdate={() => setEditing(true)}
             onAction={setAsking}
-            onAsk={ask}
             onGuide={setGuideId}
+            onTick={tick}
             onOpen={nav}
           />
         )}
-        {pageProps && page === "housing" && <Housing {...pageProps} />}
-        {pageProps && page === "admin" && <Admin {...pageProps} />}
-        {pageProps && page === "market" && <Market {...pageProps} />}
-        {pageProps && page === "community" && <Community {...pageProps} />}
+        {pageProps && page === "admission" && <AdmissionPage {...pageProps} />}
+        {pageProps && page === "housing" && (
+          <HousingPage key={situation?.name} {...pageProps} />
+        )}
+        {pageProps && page === "admin" && <AdminPage {...pageProps} />}
+        {pageProps && page === "settling" && <SettlingPage {...pageProps} />}
+        {pageProps && page === "community" && <CommunityPage {...pageProps} />}
       </Shell>
       <Assistant situation={situation} plan={plan} done={done} />
       {guide && situation && (
@@ -362,47 +373,43 @@ export default function Home() {
   );
 }
 
-const icons: Record<Section, string> = {
-  housing: "⌂",
-  admin: "✓",
-  market: "▦",
-  community: "◉",
-};
-
 /**
- * The original sidebar: My journey, then only the sections that fit the
- * current stage. The student's own name, no institution, and the stage
- * line instead of an invented percentage.
+ * The original sidebar, as a step path: Admission → Find housing →
+ * Administration → Settling in → Community. Done steps show ✓ and stay
+ * open; the current step is highlighted; later steps are locked, with one
+ * line on when they open and what's inside.
  */
 function Shell({
   view,
   nav,
   plan,
   situation,
-  sections,
+  steps,
   demo,
+  onUpdate,
   children,
 }: {
   view: View;
   nav: (v: View) => void;
   plan: Plan | null;
   situation: Situation | null;
-  sections: Section[];
+  steps: Step[];
   demo: boolean;
+  onAction: (id: JourneyActionId) => void;
+  onUpdate: () => void;
   children: React.ReactNode;
 }) {
+  const [hint, setHint] = useState<StepId | null>(null);
   const name = displayName(situation?.name ?? "");
-  const links: [View, string, string][] = [
-    ["dashboard", "⌂", "My journey"],
-    ...sections.map((x): [View, string, string] => [
-      x,
-      icons[x],
-      sectionTitles[x],
-    ]),
-  ];
+  const current = steps.find((x) => x.state === "current");
+  const progress =
+    plan && situation && current
+      ? stepProgress(plan, situation, current.id)
+      : null;
+  const campus = situation?.prefs?.campus;
   const pct =
-    plan && plan.progress.total
-      ? Math.round((plan.progress.done / plan.progress.total) * 100)
+    progress && progress.total
+      ? Math.round((progress.done / progress.total) * 100)
       : 0;
   return (
     <main className="app">
@@ -420,30 +427,69 @@ function Shell({
         <b className="name">
           {name || "Your plan"}
           <small>
-            {demo ? "Sample student · not saved" : "Saved in this browser"}
+            {campus && campus !== "other"
+              ? prefLabel("campus", campus)
+              : demo
+                ? "Sample student · not saved"
+                : "Saved in this browser"}
           </small>
         </b>
-        <nav>
-          {links.map(([v, i, n]) => (
-            <button
-              onClick={() => nav(v)}
-              className={view === v ? "active" : ""}
-              aria-current={view === v ? "page" : undefined}
-              key={v}
-            >
-              <span>{i}</span>
-              {n}
-            </button>
-          ))}
+        <nav className="step-path" aria-label="Your steps">
+          <button
+            onClick={() => nav("dashboard")}
+            className={"path-home" + (view === "dashboard" ? " active" : "")}
+            aria-current={view === "dashboard" ? "page" : undefined}
+          >
+            <span>⌂</span>My journey
+          </button>
+          {steps.map((x) => {
+            const locked = x.state === "locked";
+            return (
+              <div key={x.id} className={"path-step " + x.state}>
+                <button
+                  onClick={() => (locked ? setHint(x.id) : nav(x.id))}
+                  onMouseEnter={() => locked && setHint(x.id)}
+                  onMouseLeave={() => locked && setHint(null)}
+                  onBlur={() => setHint(null)}
+                  aria-disabled={locked || undefined}
+                  aria-describedby={locked ? `hint-${x.id}` : undefined}
+                  className={view === x.id ? "active" : ""}
+                  aria-current={view === x.id ? "page" : undefined}
+                >
+                  <span>
+                    {x.state === "done" ? "✓" : locked ? "🔒︎" : x.icon}
+                  </span>
+                  {x.title}
+                  {x.state === "current" && <em>Now</em>}
+                </button>
+                {locked && (
+                  <small
+                    id={`hint-${x.id}`}
+                    role="tooltip"
+                    className={"path-hint" + (hint === x.id ? " show" : "")}
+                  >
+                    Opens when you finish {current?.title}. {x.summary}
+                  </small>
+                )}
+              </div>
+            );
+          })}
         </nav>
-        {plan && (
+        {progress && current && (
           <div className="mini">
-            <small>Your stage</small>
-            <b>{stageLine(plan)}</b>
+            <small>This step · {current.title}</small>
+            <b>
+              {progress.done} of {progress.total} done
+            </b>
             <div>
               <i style={{ width: `${pct}%` }} />
             </div>
           </div>
+        )}
+        {situation && (
+          <button className="help update-link" onClick={onUpdate}>
+            ↻ Update my situation
+          </button>
         )}
         <button
           className="help"

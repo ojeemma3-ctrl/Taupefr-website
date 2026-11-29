@@ -1,20 +1,24 @@
-// "My journey", the dashboard in the original layout (docs/DECISIONS.md,
-// 29 Nov 2026, round 4). Its content comes from the stage engine: the
-// header with the stage, the next recommended action, and "This stage"
-// cards with only the current stage's tasks, grouped by section. Future
-// stages are never listed.
+// "My journey", in the original design (docs/DECISIONS.md, 29 Nov 2026,
+// round 5). It shows only the current step: the journey rail (done ✓ and
+// current →, later steps folded into "+ N more steps"), "This step: X of Y
+// done", the next recommended action with "Personalised for you", and the
+// current step's tasks.
 
+import { personalLine } from "../content/prefs.ts";
 import { stageInfo, type MilestoneId } from "../content/tasks.ts";
 import { displayName, type Situation, type StageId } from "../lib/situation.ts";
 import type { Plan } from "../lib/stage-engine.ts";
-import { dialogFor, journeyFor, type JourneyActionId } from "../lib/journey.ts";
+import { dialogFor, type JourneyActionId } from "../lib/journey.ts";
 import {
-  sectionTasks,
-  sectionTitles,
-  visibleSections,
-  type Section,
-} from "../lib/sections.ts";
+  stepProgress,
+  stepTasks,
+  stepsFor,
+  type Step,
+  type StepId,
+} from "../lib/steps.ts";
 import { oneLineWhy } from "../lib/umbrellas.ts";
+import { Personalised, StepComplete, TaskCards } from "./StepPages.tsx";
+import type { Task } from "../content/tasks.ts";
 import { Button, Heading } from "./ui.tsx";
 
 export const stageLabel = (stage: StageId) =>
@@ -22,87 +26,104 @@ export const stageLabel = (stage: StageId) =>
     ? "Coming later"
     : `Stage ${stage} of 5 · ${stageInfo[stage].title}`;
 
-/** The "Stage progress: X of Y done" bar. Counts this stage only. */
-export function StageProgress({ plan }: { plan: Plan }) {
-  const { done, total } = plan.progress;
-  return (
-    <div className="stage-progress">
-      <span>
-        Stage progress: <b>{`${done} of ${total} done`}</b>
-      </span>
-      <div className="setup-bar">
-        <i style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
-      </div>
-    </div>
-  );
-}
-
 export function Dashboard({
   situation,
   plan,
   onUpdate,
   onAction,
-  onAsk,
   onGuide,
+  onTick,
   onOpen,
 }: {
   situation: Situation;
   plan: Plan;
   onUpdate: () => void;
   onAction: (id: JourneyActionId) => void;
-  onAsk: (id: MilestoneId) => void;
   onGuide: (id: string) => void;
-  onOpen: (section: Section) => void;
+  onTick: (task: Task) => void;
+  onOpen: (id: StepId) => void;
 }) {
-  const { stage } = plan;
   const name = displayName(situation.name);
-  const header = (
-    <Heading
-      stage={stageLabel(stage)}
-      title={name ? `Hi ${name}` : "Hi there"}
-      copy={stageInfo[stage].meaning}
-      action={
-        <button className="update-situation" onClick={onUpdate}>
-          Update my situation
-        </button>
-      }
-    />
-  );
-  if (stage === 0)
-    return (
-      <>
-        {header}
-        <section className="coming-later">
-          <p className="eyebrow">Still applying?</p>
-          <h2>Guidance for applying is coming later.</h2>
-          <p>
-            For now, TaupeFR helps once you&rsquo;ve been accepted by a school
-            or university in Bordeaux. When that happens, update your situation
-            and your plan will appear here.
-          </p>
-          <Button onClick={onUpdate}>Update my situation</Button>
-        </section>
-      </>
-    );
-
-  const next = plan.priorities[0] ?? null;
+  const steps = stepsFor(situation);
+  const step = steps.find((s) => s.state === "current")!;
+  const shown = steps.filter((s) => s.state !== "locked");
+  const later = steps.filter((s) => s.state === "locked").length;
+  const progress = stepProgress(plan, situation, step.id);
+  const list = stepTasks(plan, situation, step.id);
   const doneIds = new Set(plan.done.map((t) => t.id));
-  const journey = journeyFor(situation);
-  const doneSoFar = journey.filter((m) => m.done).map((m) => `${m.label} ✓`);
-  // Milestone quick checks (each asks to confirm first), such as "I've arrived".
-  const pending = journey.filter((m) => !m.done && m.action);
-  const sections = visibleSections(plan, situation)
-    .map((s) => ({ id: s, tasks: sectionTasks(plan, s) }))
-    .filter((s) => s.tasks.length > 0);
-
+  const next = list.find((t) => !doneIds.has(t.id)) ?? null;
+  const line = personalLine(situation);
   return (
     <>
-      {header}
-      <StageProgress plan={plan} />
+      <Heading
+        stage="Your journey to Bordeaux"
+        title={name ? `Hi ${name}` : "Hi there"}
+        copy={
+          line ||
+          "Tell us what you’re looking for in Find housing to personalise your plan."
+        }
+        action={
+          <button className="update-situation" onClick={onUpdate}>
+            Update my situation
+          </button>
+        }
+      />
+      <section className="journey-engine">
+        <div className="journey-rail" aria-label="Your steps">
+          {shown.map((s: Step) => (
+            <div
+              key={s.id}
+              className={s.state === "done" ? "passed" : "current"}
+            >
+              <span>{s.state === "done" ? "✓" : "→"}</span>
+              <b>{s.title}</b>
+              <small>{s.state === "done" ? "Done" : "Current"}</small>
+            </div>
+          ))}
+          {later > 0 && (
+            <div className="locked more-steps">
+              <span>+</span>
+              <b>
+                {later} more {later === 1 ? "step" : "steps"}
+              </b>
+              <small>Open one at a time</small>
+            </div>
+          )}
+        </div>
+        <div className="readiness">
+          <p className="eyebrow">This step</p>
+          <strong>
+            {progress.done} of {progress.total}
+          </strong>
+          <p>
+            done in {step.title}.{" "}
+            {progress.total === 0
+              ? "Nothing to tick here yet."
+              : "One task at a time."}
+          </p>
+          <div>
+            <i
+              style={{
+                width: `${progress.total ? (progress.done / progress.total) * 100 : 0}%`,
+              }}
+            />
+          </div>
+        </div>
+      </section>
       <section className="journey-next">
         <div>
           <p className="eyebrow">Next recommended action</p>
-          {next ? (
+          {step.id === "admission" ? (
+            <>
+              <h2>Guidance for applying is coming later.</h2>
+              <p>
+                For now, TaupeFR helps once you’ve been accepted by a school or
+                university in Bordeaux. When that happens, update your
+                situation.
+              </p>
+              <Button onClick={onUpdate}>Update my situation</Button>
+            </>
+          ) : next ? (
             <>
               <h2>{next.title}</h2>
               <p>{oneLineWhy(next)}</p>
@@ -112,90 +133,52 @@ export function Dashboard({
             </>
           ) : (
             <>
-              <h2>You’ve done everything on your list for this stage.</h2>
-              {plan.suggestion ? (
-                <>
-                  <p>
-                    Looks like you’re ready to move on. Your plan only moves on
-                    if you say yes.
-                  </p>
-                  <Button onClick={() => onAsk(plan.suggestion!.id)}>
-                    {suggestionLabel(plan.suggestion.id)}
-                  </Button>
-                </>
-              ) : (
-                <p>
-                  Nice work. If something has changed, update your situation.
-                </p>
-              )}
+              <h2>Everything in {step.title} is ticked.</h2>
+              <p>
+                {step.id === "community"
+                  ? "Nice work. New things will appear here when your situation changes."
+                  : "When you’re ready, unlock the next step below."}
+              </p>
+              <Button onClick={() => onOpen(step.id)}>Open {step.title}</Button>
             </>
           )}
         </div>
         <aside>
-          <p className="eyebrow">Done so far</p>
-          <b>{doneSoFar.join(" · ") || "Nothing yet"}</b>
-          {pending.length > 0 && (
-            <div className="milestone-actions">
-              {pending.map((m) => (
-                <button
-                  key={m.id}
-                  className="milestone-action"
-                  onClick={() => onAction(m.action!.id)}
-                >
-                  {m.action!.label}
-                </button>
-              ))}
-            </div>
-          )}
+          <Personalised
+            situation={situation}
+            onOpen={() => onOpen("housing")}
+          />
         </aside>
       </section>
-      <section className="smart-order">
-        <div>
-          <p className="eyebrow">This stage</p>
-          <h2>Only what matters now.</h2>
-        </div>
-        <div className="order-columns">
-          {sections.map(({ id, tasks }) => {
-            const doneHere = tasks.filter((t) => doneIds.has(t.id)).length;
-            return (
-              <article key={id} className="stage-card">
-                <small>{sectionTitles[id]}</small>
-                <b>
-                  {doneHere} of {tasks.length} done
-                </b>
-                <ul>
-                  {tasks.map((t) => (
-                    <li key={t.id} className={doneIds.has(t.id) ? "done" : ""}>
-                      <i aria-hidden="true">
-                        {doneIds.has(t.id)
-                          ? "✓"
-                          : t.id === next?.id
-                            ? "→"
-                            : "○"}
-                      </i>
-                      {t.title}
-                    </li>
-                  ))}
-                </ul>
-                <button className="plain link" onClick={() => onOpen(id)}>
-                  Open {sectionTitles[id]} →
-                </button>
-              </article>
-            );
-          })}
-        </div>
-      </section>
+      {list.length > 0 && (
+        <>
+          <div className="admin-list-heading">
+            <div>
+              <p className="eyebrow">This step · {step.title}</p>
+              <h2>Only what matters now.</h2>
+            </div>
+            <button className="plain link" onClick={() => onOpen(step.id)}>
+              Open {step.title} →
+            </button>
+          </div>
+          <TaskCards
+            tasks={list}
+            plan={plan}
+            onGuide={onGuide}
+            onTick={onTick}
+          />
+        </>
+      )}
+      <StepComplete
+        plan={plan}
+        situation={situation}
+        step={step}
+        onAction={onAction}
+        onUpdate={onUpdate}
+      />
     </>
   );
 }
-
-const suggestionLabel = (id: MilestoneId) =>
-  ({
-    visa_received: "I’ve got my visa",
-    arrived_bordeaux: "I’ve arrived",
-    first_days_done: "My first days are done",
-    feel_settled: "I feel settled",
-  })[id as string] ?? "Answer";
 
 /**
  * The confirmation asked before a milestone changes anything. "Not yet"

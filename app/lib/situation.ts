@@ -8,9 +8,21 @@ export type VisaNeeded = "yes" | "no" | "not_sure";
 export type VisaStatus = "not_started" | "applied" | "received";
 export type Accommodation = "none" | "temporary" | "secured";
 
+/** "Tell us what you're looking for" (Find housing). Every answer is optional. */
+export type HousingPrefs = {
+  budget?: "under_450" | "450_650" | "over_650";
+  type?: "studio" | "shared" | "residence";
+  roommate?: "yes" | "no" | "maybe";
+  /** Arrival month, "January" … "December", or "not_sure". */
+  arrival?: string;
+  campus?: "talence_pessac" | "centre" | "carreire" | "bastide" | "other";
+};
+
 export type Situation = {
   /** Optional first name for the welcome. */
   name?: string;
+  /** What the student is looking for. Personalises housing; never sets the stage. */
+  prefs?: HousingPrefs;
   location: Location;
   admission: Admission;
   visaNeeded: VisaNeeded;

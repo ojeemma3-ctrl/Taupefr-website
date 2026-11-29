@@ -1,5 +1,5 @@
 // Demo students for the jury, from docs/REDESIGN_BRIEF.md (five) plus "Ben".
-// Sample data, for demonstration. Names are placeholders.
+// Sample data, for demonstration. Names and housing answers are placeholders.
 
 import type { Situation } from "../lib/situation.ts";
 
@@ -18,6 +18,13 @@ export const sampleStudents: SampleStudent[] = [
     label: "Admitted, still outside France, needs a visa, no housing",
     situation: {
       name: "Ada",
+      prefs: {
+        budget: "under_450",
+        type: "residence",
+        roommate: "maybe",
+        arrival: "January",
+        campus: "talence_pessac",
+      },
       location: "outside_france",
       admission: "accepted",
       visaNeeded: "yes",
@@ -35,6 +42,12 @@ export const sampleStudents: SampleStudent[] = [
     label: "Visa received, preparing to travel, housing secured",
     situation: {
       name: "Chi",
+      prefs: {
+        budget: "over_650",
+        type: "studio",
+        arrival: "January",
+        campus: "talence_pessac",
+      },
       location: "outside_france",
       admission: "accepted",
       visaNeeded: "yes",
@@ -52,6 +65,13 @@ export const sampleStudents: SampleStudent[] = [
     label: "Just arrived in Bordeaux, temporary place",
     situation: {
       name: "Dami",
+      prefs: {
+        budget: "450_650",
+        type: "shared",
+        roommate: "yes",
+        arrival: "November",
+        campus: "centre",
+      },
       location: "in_bordeaux",
       admission: "accepted",
       visaNeeded: "yes",
@@ -69,6 +89,12 @@ export const sampleStudents: SampleStudent[] = [
     label: "In Bordeaux for a while, first days done, no accommodation",
     situation: {
       name: "Eva",
+      prefs: {
+        budget: "450_650",
+        type: "studio",
+        roommate: "no",
+        campus: "carreire",
+      },
       location: "in_bordeaux",
       admission: "accepted",
       visaNeeded: "no",

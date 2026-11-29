@@ -2,6 +2,29 @@
 
 Newest first. Each entry says what was decided, by whom and why. Don't reopen a decision without asking Emmanuel.
 
+## 29 Nov 2026 (round 5): the full original design with a step path (Emmanuel)
+
+- Step path with done/current/locked; unlock by confirmed milestone or Update my situation.
+- The full original design from `main` is the base again: the same cards, colours, sidebar and personal details. Only these things changed.
+- **Sidebar step path:** Admission → Find housing → Administration → Settling in (with the marketplace) → Community.
+  - Done steps show a green ✓ and stay clickable to look back. The current step is highlighted.
+  - Later steps are greyed with a lock and can't be opened. On hover or tap they show "Opens when you finish <current step>" and one line on what's inside.
+  - Once the current step's tasks are ticked, "I've done this step: unlock the next one" asks the matching milestone question first. Yes moves on; "Not yet" changes nothing.
+- **How steps are worked out:**
+  - Steps come from the same situation facts as the stage engine (`app/lib/steps.ts`): admission accepted, a place secured, first days in Bordeaux done, feeling settled. The current step is the first one not done.
+  - "Update my situation" always moves the student to their real place. A student who already has housing starts with Find housing ✓.
+  - The stage engine is unchanged and still sets the stage and the priorities. A step shows only tasks from the current stage (or the housing overlay).
+- **Dashboard:**
+  - Only the current step: the original journey rail with done ✓ and current → only, and later steps folded into "+ N more steps" with no names.
+  - "This step: X of Y done" replaces the readiness percentage.
+  - The original "Next recommended action" card, with no milestone buttons, and "Personalised for you". Then the current step's tasks. "Next / Coming up / Later" is gone.
+- **Greeting and personal line:** the greeting is "Hi [Name]", capitalised properly. The personal line under it comes from the student's real answers: where they'll study, arrival month and budget.
+- **Find housing:** opens with "Tell us what you're looking for": budget, type of home, flatmates, arrival month and where you'll study.
+  - Every answer is optional and editable there or in "Update my situation".
+  - The answers reorder "Our picks for you" (real platforms only, "best for" labels, partner-link disclosure, prototype label) and add lines to the rental file and scam signs. They also personalise the "Coming with partners" concept card and the "Personalised for you" panel.
+  - They never set the stage.
+- **Path order:** this follows the order Emmanuel asked for. A student without housing (Ada, Ben) sees Administration locked until a place is secured or they update their situation.
+
 ## 29 Nov 2026 (round 4): back to the original layout (Emmanuel)
 
 - Returned to the original layout; stage logic decides which sections and tasks show.
