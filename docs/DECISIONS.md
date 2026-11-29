@@ -2,6 +2,25 @@
 
 Newest first. Each entry says what was decided, by whom and why. Don't reopen a decision without asking Emmanuel.
 
+## 29 Nov 2026 (round 2): one place for the situation (Emmanuel)
+
+**"My journey" sidebar (fixes 10 and 12)**
+- The sidebar is the one place for the student's situation. At the top, "My journey" lists their milestones with a status: Admission (Accepted ✓), Visa (Received ✓ / Waiting / Not started / Not sure yet; hidden when no visa is needed), Housing (Secured ✓ / Temporary / None yet), Travel (Booked ✓ / Not yet), Arrival (Arrived ✓ / In France / Not yet). Once in Bordeaux it adds First days and Settled, because those milestones move Stages 3 → 4 → 5.
+- A milestone that isn't done has a small action: "I've applied", "I've got my visa", "I've secured a place", "I've booked my travel", "I've arrived", "My first days are done", "I feel settled". Each asks for confirmation first; "Not yet" changes nothing. "I've booked my travel" follows the profile rule: only once the visa is sorted.
+- Below: "Now · Stage X of 5", this stage's umbrellas with counts, and "Stages 1 to X completed". Future stages are never listed.
+- On phones the sidebar becomes a top bar with a collapsible "My journey".
+- The dashboard's main area shows only the next step and the task umbrellas. The "Your situation" and "Has something changed?" cards are gone. When every task in the stage is done, the next step card offers the suggested milestone (for example "I've arrived").
+
+**Arrival (fix 13)**
+- "Have you arrived in France?" and "Have you arrived in Bordeaux?" are replaced in the interface by one "I've arrived" action that asks "Where are you now?": "In Bordeaux" / "In France, not Bordeaux yet". The engine's two arrival milestones are unchanged underneath.
+- The Stage 2 task is now "Book your travel to Bordeaux", matching the profile wording.
+
+**Update my situation (fix 11)**
+- It no longer restarts the sign-up questions. It opens an edit panel with every answer on one screen, pre-filled, as rows of option buttons. The same rules as sign-up decide which rows show (visa status only when a visa is needed; travel hidden until the visa is received, and in Bordeaux).
+- A live line previews the result: "Your plan: Stage X · <name>", plus "housing moves to the top" when there's no housing.
+- "Cancel" or "Save changes". After saving, a short message says what changed, for example "You're now in Stage 3 · Arriving in Bordeaux · 4 new tasks".
+- The sign-up questions are only for first-time students. Demo "Reset" still returns a sample student to the start.
+
 ## 29 Nov 2026: review fixes after the full redesign preview (Emmanuel)
 
 Emmanuel reviewed PRs 2–8 in the preview and asked for 9 fixes in one PR on top of PR 8.

@@ -3,12 +3,13 @@ import { useEffect, useState } from "react";
 import {
   ConfirmMilestone,
   Dashboard,
-  ProgressMap,
+  JourneyPanel,
   scrollToUmbrella,
   stageLabel,
 } from "./components/Dashboard.tsx";
 import { Assistant } from "./components/Assistant.tsx";
 import { Profile } from "./components/Profile.tsx";
+import { SituationEditor } from "./components/SituationEditor.tsx";
 import { TaskGuide } from "./components/TaskGuide.tsx";
 import { Button, Heading } from "./components/ui.tsx";
 import { DemoBar, DemoPicker } from "./components/Demo.tsx";
@@ -17,6 +18,11 @@ import { platformsFor, rentalFile, scamSigns } from "./content/housing.ts";
 import { lastCheckedLabel, sources } from "./content/sources.ts";
 import { tasks, type MilestoneId } from "./content/tasks.ts";
 import { displayName, type Situation } from "./lib/situation.ts";
+import {
+  actionForMilestone,
+  changeSummary,
+  type JourneyActionId,
+} from "./lib/journey.ts";
 import {
   buildPlan,
   confirmMilestone,
@@ -46,10 +52,10 @@ function Logo() {
 export default function Home() {
   const [view, setView] = useState<View>("welcome"),
     [situation, setSituation] = useState<Situation | null>(null),
-    [profileMode, setProfileMode] = useState<"new" | "update">("new"),
+    [editing, setEditing] = useState(false),
     [done, setDone] = useState<string[]>([]),
     [demo, setDemo] = useState<SampleStudent | null>(null),
-    [asking, setAsking] = useState<MilestoneId | null>(null),
+    [asking, setAsking] = useState<JourneyActionId | null>(null),
     [notice, setNotice] = useState<string | null>(null),
     [guideId, setGuideId] = useState<string | null>(null);
   const nav = (v: View) => setView(v);
@@ -72,14 +78,17 @@ export default function Home() {
     null;
   const toggleDone = (id: string) =>
     setDone((d) => (d.includes(id) ? d.filter((x) => x !== id) : [...d, id]));
-  // Milestones always ask first. Yes updates the situation and the engine
-  // re-runs; "Not yet" changes nothing (docs/PRODUCT_PLAN.md §5).
-  const answer = (yes: boolean) => {
-    const id = asking;
+  // Milestones always ask first. A choice updates the situation and the
+  // engine re-runs; "Not yet" changes nothing (docs/PRODUCT_PLAN.md §5).
+  const ask = (id: MilestoneId) => {
+    const action = actionForMilestone(id);
+    if (action) setAsking(action);
+  };
+  const answer = (id: MilestoneId | null) => {
     setAsking(null);
-    if (!id || !situation) return;
+    if (!situation) return;
     const before = getStage(situation);
-    if (!yes) {
+    if (!id) {
       setNotice(`No change. You’re still in ${stageLabel(before)}.`);
       return;
     }
@@ -96,15 +105,22 @@ export default function Home() {
       nav("settled");
       return;
     }
+    if (view !== "dashboard") nav("dashboard");
     setNotice(
       after !== before
         ? `Your plan has moved on. You’re now in ${stageLabel(after)}.`
         : "Thanks. Your plan has been updated.",
     );
   };
-  const startProfile = (mode: "new" | "update") => {
-    setProfileMode(mode);
-    setView("profile");
+  // First-time students answer the sign-up questions; afterwards the
+  // situation is edited in one panel (docs/DECISIONS.md, round 2).
+  const startProfile = () => setView("profile");
+  const saveEdit = (next: Situation) => {
+    setEditing(false);
+    if (!situation) return;
+    setNotice(changeSummary(situation, next, new Set(done)));
+    setSituation(next);
+    nav("dashboard");
   };
   const startDemo = (st: SampleStudent) => {
     // Sample data, for demonstration. Never saved in the browser.
@@ -174,10 +190,7 @@ export default function Home() {
                   : ""}
               </Button>
             ) : null}
-            <Button
-              quiet={Boolean(saved && !situation)}
-              onClick={() => startProfile("new")}
-            >
+            <Button quiet={Boolean(saved && !situation)} onClick={startProfile}>
               {saved && !situation ? "Start again" : "Start your journey"}
             </Button>
             <Button quiet onClick={() => nav("demo")}>
@@ -208,23 +221,16 @@ export default function Home() {
     return (
       <>
         <Profile
-          key={profileMode}
-          initial={profileMode === "update" ? situation : null}
-          mode={profileMode}
+          initial={null}
+          mode="new"
           logo={<Logo />}
           onDone={(next) => {
-            if (profileMode === "new") setDone([]);
+            setDone([]);
             setSituation(next);
-            setNotice(
-              profileMode === "update"
-                ? `Situation saved. You’re in ${stageLabel(getStage(next))}.`
-                : null,
-            );
+            setNotice(null);
             nav("dashboard");
           }}
-          onCancel={() =>
-            nav(profileMode === "update" ? "dashboard" : "welcome")
-          }
+          onCancel={() => nav("welcome")}
         />
         {demoBar}
       </>
@@ -257,6 +263,8 @@ export default function Home() {
         plan={plan}
         situation={situation}
         demo={Boolean(demo)}
+        onAction={setAsking}
+        onEdit={() => setEditing(true)}
       >
         {notice && view === "dashboard" && (
           <p className="notice" role="status">
@@ -270,9 +278,9 @@ export default function Home() {
           <Dashboard
             situation={situation}
             plan={plan}
-            onUpdate={() => startProfile("update")}
+            onUpdate={() => setEditing(true)}
             onToggleDone={toggleDone}
-            onAsk={setAsking}
+            onAsk={ask}
             onGuide={setGuideId}
             onOpenPlace={nav}
           />
@@ -281,7 +289,7 @@ export default function Home() {
           <Housing
             situation={situation}
             secured={situation?.accommodation === "secured"}
-            onSecured={() => setAsking("accommodation_secured")}
+            onSecured={() => ask("accommodation_secured")}
           />
         )}{" "}
         {view === "market" && <Market nav={nav} />}{" "}
@@ -290,7 +298,7 @@ export default function Home() {
             canConfirmSettled={Boolean(
               situation?.location === "in_bordeaux" && !situation.settled,
             )}
-            onSettled={() => setAsking("feel_settled")}
+            onSettled={() => ask("feel_settled")}
           />
         )}
       </Shell>
@@ -308,7 +316,7 @@ export default function Home() {
           }}
           onAsk={(id) => {
             setGuideId(null);
-            setAsking(id);
+            ask(id);
           }}
           onOpenNext={setGuideId}
           onOpenPlace={(p) => {
@@ -317,11 +325,14 @@ export default function Home() {
           }}
         />
       )}
-      {asking && (
-        <ConfirmMilestone
-          id={asking}
-          onYes={() => answer(true)}
-          onNo={() => answer(false)}
+      {asking && situation && (
+        <ConfirmMilestone id={asking} situation={situation} onChoose={answer} />
+      )}
+      {editing && situation && (
+        <SituationEditor
+          initial={situation}
+          onSave={saveEdit}
+          onCancel={() => setEditing(false)}
         />
       )}
       {demoBar}
@@ -334,6 +345,8 @@ function Shell({
   plan,
   situation,
   demo,
+  onAction,
+  onEdit,
   children,
 }: {
   view: View;
@@ -341,11 +354,13 @@ function Shell({
   plan: Plan | null;
   situation: Situation | null;
   demo: boolean;
+  onAction: (id: JourneyActionId) => void;
+  onEdit: () => void;
   children: React.ReactNode;
 }) {
   // No menu of stages or sections: everything starts from the plan, and
   // other screens are reached from the task that needs them. The greeting
-  // lives on the dashboard only; the sidebar holds the progress map.
+  // lives on the dashboard only; the sidebar holds "My journey".
   return (
     <main className="app">
       <aside>
@@ -364,11 +379,12 @@ function Shell({
             {view === "dashboard" ? "My plan" : "Back to my plan"}
           </button>
         </nav>
-        {plan && situation && plan.stage !== 0 && (
-          <ProgressMap
-            className="map-side"
+        {plan && situation && (
+          <JourneyPanel
             plan={plan}
             situation={situation}
+            onAction={onAction}
+            onEdit={onEdit}
             onPick={(topic) => {
               nav("dashboard");
               setTimeout(() => scrollToUmbrella(topic), 50);

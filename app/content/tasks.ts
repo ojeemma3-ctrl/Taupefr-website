@@ -243,7 +243,7 @@ export const tasks: Task[] = [
     where: "Airline or train website",
     group: 2,
     doFirst: true,
-    title: "Book your journey",
+    title: "Book your travel to Bordeaux",
     summary: "Your travel to Bordeaux.",
     appliesTo: (s) => !s.travelBooked,
     confirms: "journey_booked",

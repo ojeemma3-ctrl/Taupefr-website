@@ -26,7 +26,7 @@ test("'what next' differs by student and follows their plan", () => {
   const chi = reply(ctxFor("chi"), { quick: "next" });
   assert.match(ada, /Find your home: where to look/);
   assert.match(ada, /don’t have a place secured/);
-  assert.match(chi, /Book your journey/);
+  assert.match(chi, /Book your travel to Bordeaux/);
   assert.notEqual(ada, chi);
 });
 
