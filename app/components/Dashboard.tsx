@@ -5,14 +5,10 @@
 // checked" live in the task guides, not here.
 
 import { useState } from "react";
-import {
-  milestones,
-  stageInfo,
-  type MilestoneId,
-  type Task,
-} from "../content/tasks.ts";
+import { stageInfo, type MilestoneId, type Task } from "../content/tasks.ts";
 import { displayName, type Situation, type StageId } from "../lib/situation.ts";
 import type { Plan } from "../lib/stage-engine.ts";
+import { dialogFor, journeyFor, type JourneyActionId } from "../lib/journey.ts";
 import {
   oneLineWhy,
   stagesCompletedLine,
@@ -44,28 +40,6 @@ export const stageLabel = (stage: StageId) =>
     ? "Coming later"
     : `Stage ${stage} of 5 · ${stageInfo[stage].title}`;
 
-const situationSummary = (s: Situation) => [
-  {
-    outside_france: "Outside France",
-    in_france: "In France, not yet in Bordeaux",
-    in_bordeaux: "In Bordeaux",
-  }[s.location],
-  {
-    yes: {
-      not_started: "Visa not started",
-      applied: "Visa applied for",
-      received: "Visa received",
-    }[s.visaStatus],
-    no: "No visa needed",
-    not_sure: "Not sure about a visa",
-  }[s.visaNeeded],
-  {
-    none: "No housing yet",
-    temporary: "Temporary housing",
-    secured: "Housing secured",
-  }[s.accommodation],
-];
-
 /** How many rows each umbrella shows before "+ See all". */
 const FIRST_ROWS = 3;
 
@@ -74,45 +48,99 @@ export const scrollToUmbrella = (topic: string) =>
     .getElementById(`umbrella-${topic}`)
     ?.scrollIntoView({ behavior: "smooth", block: "start" });
 
-/** The progress map: this stage's umbrellas only, never future stages. */
-export function ProgressMap({
+/**
+ * "My journey": the one place for the student's situation. Milestones with
+ * their status and a small action when not done, then "Now · Stage X of 5"
+ * with this stage's umbrellas. Future stages are never listed. On phones it
+ * collapses under a "My journey" button at the top.
+ */
+export function JourneyPanel({
   plan,
   situation,
   onPick,
-  className = "",
+  onAction,
+  onEdit,
 }: {
   plan: Plan;
   situation: Situation;
   onPick: (topic: string) => void;
-  className?: string;
+  onAction: (id: JourneyActionId) => void;
+  onEdit: () => void;
 }) {
-  const list = umbrellasFor(plan, situation);
+  const [open, setOpen] = useState(false);
+  const items = journeyFor(situation);
+  const list = plan.stage === 0 ? [] : umbrellasFor(plan, situation);
   return (
-    <section className={"progress-map " + className} aria-label="Your progress">
-      <p className="eyebrow">Stage {plan.stage} of 5</p>
-      <b>{stageInfo[plan.stage].title}</b>
-      <ol>
-        {list.map((u) => (
-          <li key={u.topic}>
-            <button
-              className={
-                (u.current ? "current " : "") +
-                (u.status === "✓ Done" || u.status === "Secured"
-                  ? "complete"
-                  : "")
-              }
-              aria-current={u.current ? "step" : undefined}
-              onClick={() => onPick(u.topic)}
-            >
-              <span>{u.title}</span>
-              <small>
-                {u.current ? "You’re here · " + u.status : u.status}
-              </small>
-            </button>
-          </li>
-        ))}
-      </ol>
-      <small className="stages-line">{stagesCompletedLine(plan.stage)}</small>
+    <section
+      className={"journey" + (open ? " open" : "")}
+      aria-label="My journey"
+    >
+      <button
+        className="journey-toggle"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+      >
+        <span>My journey</span>
+        <small>
+          {plan.stage === 0 ? "Still applying" : `Stage ${plan.stage} of 5`}{" "}
+          {open ? "▴" : "▾"}
+        </small>
+      </button>
+      <div className="journey-body">
+        <p className="eyebrow journey-title">My journey</p>
+        <ul className="milestone-list">
+          {items.map((m) => (
+            <li key={m.id} className={m.done ? "done" : ""}>
+              <span>{m.label}</span>
+              <small>{m.status}</small>
+              {m.action && (
+                <button
+                  className="milestone-action"
+                  onClick={() => onAction(m.action!.id)}
+                >
+                  {m.action.label}
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+        <button className="plain link edit-situation" onClick={onEdit}>
+          Update my situation →
+        </button>
+        {plan.stage !== 0 && (
+          <div className="progress-map">
+            <p className="eyebrow">Now · Stage {plan.stage} of 5</p>
+            <b>{stageInfo[plan.stage].title}</b>
+            <ol>
+              {list.map((u) => (
+                <li key={u.topic}>
+                  <button
+                    className={
+                      (u.current ? "current " : "") +
+                      (u.status === "✓ Done" || u.status === "Secured"
+                        ? "complete"
+                        : "")
+                    }
+                    aria-current={u.current ? "step" : undefined}
+                    onClick={() => {
+                      setOpen(false);
+                      onPick(u.topic);
+                    }}
+                  >
+                    <span>{u.title}</span>
+                    <small>
+                      {u.current ? "You’re here · " + u.status : u.status}
+                    </small>
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <small className="stages-line">
+              {stagesCompletedLine(plan.stage)}
+            </small>
+          </div>
+        )}
+      </div>
     </section>
   );
 }
@@ -186,11 +214,6 @@ export function Dashboard({
       stage={stageLabel(stage)}
       title={name ? `Hi ${name}` : "Hi there"}
       copy={stageInfo[stage].meaning}
-      action={
-        <button className="update-situation" onClick={onUpdate}>
-          Update my situation
-        </button>
-      }
     />
   );
   if (stage === 0)
@@ -225,11 +248,6 @@ export function Dashboard({
       setTicked(task);
     }
   };
-  // One compact card for every milestone question, the suggested one first.
-  const questions = [
-    ...(plan.suggestion ? [plan.suggestion] : []),
-    ...plan.milestones.filter((m) => m.id !== plan.suggestion?.id),
-  ];
 
   return (
     <>
@@ -265,20 +283,28 @@ export function Dashboard({
         ) : (
           <>
             <h2>You’ve done everything on your list for this stage.</h2>
-            <p className="next-why">
-              When you’re ready, answer the question below. Your plan only moves
-              on if you say yes.
-            </p>
+            {plan.suggestion ? (
+              <>
+                <p className="next-why">
+                  Looks like you’re ready to move on. Your plan only moves on if
+                  you say yes.
+                </p>
+                <button
+                  className="mark"
+                  onClick={() => onAsk(plan.suggestion!.id)}
+                >
+                  {suggestionLabel(plan.suggestion.id)} →
+                </button>
+              </>
+            ) : (
+              <p className="next-why">
+                Nice work. Check “My journey” for anything that has changed.
+              </p>
+            )}
           </>
         )}
       </section>
-      <ProgressMap
-        className="map-inline"
-        plan={plan}
-        situation={situation}
-        onPick={scrollToUmbrella}
-      />
-      <div className="plan-grid">
+      <div className="plan-main">
         <section className="umbrellas">
           {umbrellas
             .filter((u) => u.tasks.length > 0)
@@ -354,47 +380,36 @@ export function Dashboard({
               );
             })}
         </section>
-        <aside className="plan-side">
-          {questions.length > 0 && (
-            <div className="milestones">
-              <p className="eyebrow">Has something changed?</p>
-              {questions.map((m) => (
-                <button
-                  key={m.id}
-                  className={m.id === plan.suggestion?.id ? "suggested" : ""}
-                  onClick={() => onAsk(m.id)}
-                >
-                  {m.question}
-                  <span>→</span>
-                </button>
-              ))}
-              <small>Your plan only changes if you say yes.</small>
-            </div>
-          )}
-          <div className="situation-card">
-            <p className="eyebrow">Your situation</p>
-            <b>{situationSummary(situation).join(" · ")}</b>
-          </div>
-        </aside>
       </div>
     </>
   );
 }
 
-/** The confirmation question for a milestone. "Not yet" changes nothing. */
+const suggestionLabel = (id: MilestoneId) =>
+  ({
+    visa_received: "I’ve got my visa",
+    arrived_bordeaux: "I’ve arrived",
+    first_days_done: "My first days are done",
+    feel_settled: "I feel settled",
+  })[id as string] ?? "Answer";
+
+/**
+ * The confirmation asked before a milestone changes anything. "Not yet"
+ * changes nothing. "I've arrived" asks where the student is now.
+ */
 export function ConfirmMilestone({
   id,
-  onYes,
-  onNo,
+  situation,
+  onChoose,
 }: {
-  id: MilestoneId;
-  onYes: () => void;
-  onNo: () => void;
+  id: JourneyActionId;
+  situation: Situation;
+  /** The milestone to confirm, or null for "Not yet". */
+  onChoose: (milestone: MilestoneId | null) => void;
 }) {
-  const m = milestones.find((x) => x.id === id);
-  if (!m) return null;
+  const d = dialogFor(id, situation);
   return (
-    <div className="confirm-backdrop" onClick={onNo}>
+    <div className="confirm-backdrop" onClick={() => onChoose(null)}>
       <div
         className="confirm-card"
         role="dialog"
@@ -403,13 +418,19 @@ export function ConfirmMilestone({
         onClick={(e) => e.stopPropagation()}
       >
         <p className="eyebrow">Quick check</p>
-        <h2 id="confirm-title">{m.question}</h2>
-        <p>Your plan updates only if you say yes. You can change it later.</p>
-        <div>
-          <button className="mark" onClick={onYes}>
-            Yes
-          </button>
-          <button className="plain" onClick={onNo}>
+        <h2 id="confirm-title">{d.question}</h2>
+        <p>Your plan updates only if you confirm. You can change it later.</p>
+        <div className="confirm-choices">
+          {d.choices.map((c) => (
+            <button
+              key={c.milestone}
+              className="mark"
+              onClick={() => onChoose(c.milestone)}
+            >
+              {c.label}
+            </button>
+          ))}
+          <button className="plain" onClick={() => onChoose(null)}>
             Not yet
           </button>
         </div>
