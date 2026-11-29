@@ -3071,7 +3071,8 @@ body:has(.demo-controls) .content {
   }
   .journey.open .journey-body {
     display: block;
-    padding: 10px 0 6px;
+    /* Room to scroll the last link above the floating buttons and demo bar. */
+    padding: 10px 0 150px;
   }
   .journey-title {
     display: none;
@@ -3080,5 +3081,207 @@ body:has(.demo-controls) .content {
     margin-left: 0;
     width: 100%;
     padding: 22px 16px 90px;
+  }
+}
+
+/* Round 3: centred column, collapsible umbrellas, picks, community */
+.content > .heading,
+.content > .notice,
+.content > .next-step,
+.content > .plan-main,
+.content > .coming-later {
+  max-width: 880px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.plan-main {
+  max-width: 880px;
+}
+.umbrellas {
+  gap: 10px;
+}
+.umbrella-head,
+.umbrella-row {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  color: inherit;
+}
+.umbrella-head small,
+.umbrella-row small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+.umbrella-head i,
+.umbrella-row i {
+  font-style: normal;
+  margin-left: 6px;
+  color: var(--wine);
+  font-size: 15px;
+}
+.umbrella.collapsed {
+  padding: 0;
+}
+.umbrella-row {
+  padding: 15px 18px;
+  border-radius: 15px;
+}
+.umbrella-row span {
+  font:
+    18px Georgia,
+    serif;
+  color: var(--ink);
+}
+.umbrella-row:hover {
+  background: var(--cream);
+}
+.logo-home {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+}
+.back-to-plan {
+  display: inline-block;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+.journey {
+  margin-top: 6px;
+}
+h2.journey-title {
+  margin: 0 0 10px 2px;
+  font:
+    22px Georgia,
+    serif;
+  letter-spacing: -0.3px;
+  color: var(--plum);
+  text-transform: none;
+}
+.community-link {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 12px;
+  padding: 11px 12px;
+  font-size: 13px;
+  font-weight: bold;
+  color: var(--plum);
+  text-align: left;
+}
+.community-link small {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #f2e9e5;
+  color: var(--wine);
+  font-size: 10px;
+}
+.community-link:hover {
+  border-color: var(--wine);
+}
+.guide-picks {
+  margin: 14px 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: #fff;
+}
+.prototype-tag {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px dashed var(--wine);
+  color: var(--wine);
+  font-size: 11px;
+  font-weight: bold;
+}
+.guide-picks ul {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.guide-picks li {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--cream);
+}
+.guide-picks li a {
+  display: block;
+  font-weight: bold;
+  font-size: 14px;
+  color: var(--wine);
+}
+.guide-picks li small,
+.compare-route small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+.compare-route {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.compare-route a {
+  font-weight: bold;
+  color: var(--wine);
+}
+.guide-picks .disclosure {
+  display: block;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.guide-ask {
+  margin: 6px 0 14px;
+}
+.community article.for-you {
+  border-color: var(--wine);
+}
+.community article small {
+  display: inline-block;
+  margin-top: 6px;
+  color: var(--wine);
+  font-size: 11px;
+  font-weight: bold;
+}
+.marketplace {
+  margin-top: 28px;
+}
+.marketplace h2 {
+  font:
+    26px Georgia,
+    serif;
+  margin: 0 0 6px;
+}
+.marketplace > p:not(.eyebrow):not(.sample-label) {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+  max-width: 620px;
+}
+@media (max-width: 900px) {
+  .logo-home {
+    margin-right: auto;
+  }
+  .community-link {
+    margin-bottom: 6px;
   }
 }

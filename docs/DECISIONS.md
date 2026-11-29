@@ -2,6 +2,31 @@
 
 Newest first. Each entry says what was decided, by whom and why. Don't reopen a decision without asking Emmanuel.
 
+## 29 Nov 2026 (round 3): structure, guides and community (Emmanuel)
+
+**Business model**
+- Revenue model: referral and partnership links on recommended providers, always disclosed and chosen for student fit.
+- Student marketplace loop: outgoing students pass items to new students.
+
+**Dashboard and sidebar (fixes 14–17)**
+- Only the top-priority umbrella (the one holding the next step) is open. The others are one-line rows ("Money · 0 of 1 ›") that open on click.
+- The main column (heading, next step, umbrellas) has one width and is centred.
+- The "My plan" button is gone; "My journey" is the sidebar title. The logo, and a "← Back to my plan" link on other pages, return to the plan.
+- Sidebar umbrellas are clickable: they scroll to that umbrella and open it.
+
+**One fixed umbrella set (fix 18)**
+- Home · Papers · Studies · Money · Health · Getting around · Community and essentials, in that order, in every stage. Only those with tasks in the current stage show. "Daily life" is gone.
+- CVEC and the university welcome/registration are in Studies. "Plan your first week" is now "Plan your arrival week", in Getting around. The phone number task is in Community and essentials. A "Get home insurance (assurance habitation)" task appears in Stage 3 once housing is secured.
+
+**Guides (fix 19)**
+- Every guide has real steps (or a checklist). "Plan your arrival week" covers accommodation, phone number, the university welcome desk, a transport pass and the bank.
+- "TaupeFR doesn't recommend or partner with any provider" is removed everywhere.
+- Commercial choices (SIM, bank, money transfer, home insurance, housing platforms, guarantor services) get an "Our picks for you" block: 2–3 real, well-known providers with "Best for" labels, a route to compare all options, the disclosure "Some links may be partner links. We only recommend what fits your situation." and the label "Prototype: example recommendations, no partnerships yet." Non-commercial tasks get no provider section. Picks live in `app/content/picks.ts`; links in `sources.ts`, all "Last checked: to be confirmed". There are no partnerships yet.
+
+**Community and essentials (fix 20)**
+- Sample tasks, labelled "Sample, for demonstration": Stages 1–2 "Connect with students heading to Bordeaux"; Stage 3 "Get essentials from students leaving Bordeaux"; Stage 4 "Join student groups" (replaces the separate association and language exchange tasks); Stage 5 "Pass on your items to new students" and "Become a guide for newcomers".
+- One sidebar link, "Student community", opens a single community and marketplace page (sample content, labelled). The separate marketplace screen is merged into it.
+
 ## 29 Nov 2026 (round 2): one place for the situation (Emmanuel)
 
 **"My journey" sidebar (fixes 10 and 12)**

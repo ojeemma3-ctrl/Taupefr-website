@@ -39,7 +39,10 @@ test("'why this stage' explains the situation, and that housing never sets the s
 });
 
 test("'what have I done' lists the student's done tasks", () => {
-  assert.match(reply(ctxFor("femi"), { quick: "done" }), /Join a student/i);
+  assert.match(
+    reply(ctxFor("femi"), { quick: "done" }),
+    /Save the emergency numbers/i,
+  );
   assert.match(reply(ctxFor("ada"), { quick: "done" }), /Nothing marked done/);
 });
 

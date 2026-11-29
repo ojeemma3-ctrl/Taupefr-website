@@ -100,7 +100,7 @@ export const sampleStudents: SampleStudent[] = [
       "caf",
       "open_bank_account",
       "transport_pass",
-      "student_association",
+      "join_student_groups",
       "emergency_numbers",
     ],
   },
