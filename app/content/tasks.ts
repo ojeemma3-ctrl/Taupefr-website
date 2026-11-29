@@ -19,9 +19,33 @@ export type MilestoneId =
   | "accommodation_temporary"
   | "accommodation_secured";
 
+/** The topic umbrellas tasks are grouped under on the dashboard. */
+export type Topic =
+  | "housing"
+  | "papers"
+  | "health"
+  | "money"
+  | "transport"
+  | "daily";
+
+export const topics: { id: Topic; title: string }[] = [
+  { id: "housing", title: "Housing" },
+  { id: "papers", title: "Visa and papers" },
+  { id: "health", title: "Health" },
+  { id: "money", title: "Money" },
+  { id: "transport", title: "Getting around" },
+  { id: "daily", title: "Daily life" },
+];
+
 export type Task = {
   id: string;
   group: TaskGroup;
+  /** Dashboard umbrella. Display only: it never changes the stage or priorities. */
+  topic: Topic;
+  /** Rough time estimate, shown as "time · where". */
+  time: string;
+  /** Where it's done. */
+  where: string;
   title: string;
   /** One line shown in the task list. */
   summary: string;
@@ -86,12 +110,14 @@ export const tasks: Task[] = [
   // ── Housing pack (overlay, shown in any stage while housing isn't secured) ──
   {
     id: "housing_search",
+    topic: "housing",
+    time: "About 1 hour to start",
+    where: "Online, CROUS and other platforms",
     group: "housing",
     overlay: "strong",
     doFirst: true,
-    title: "Start your housing search on existing platforms",
-    summary:
-      "CROUS, Studapart and other platforms. TaupeFR doesn't list homes.",
+    title: "Find your home: where to look",
+    summary: "The best places to search for your situation, and how to apply.",
     why: "Sort housing early. Many later steps ask for an address; some accept a temporary one. Check the official source.",
     steps: [
       "Check CROUS student residences and their application dates.",
@@ -102,6 +128,9 @@ export const tasks: Task[] = [
   },
   {
     id: "housing_documents",
+    topic: "housing",
+    time: "About 1 hour",
+    where: "At home",
     group: "housing",
     overlay: "strong",
     doFirst: true,
@@ -118,6 +147,9 @@ export const tasks: Task[] = [
   },
   {
     id: "housing_guarantor",
+    topic: "housing",
+    time: "About 20 min",
+    where: "Online, Visale",
     group: "housing",
     overlay: "strong",
     title: "Check guarantor options",
@@ -127,6 +159,9 @@ export const tasks: Task[] = [
   },
   {
     id: "housing_scams",
+    topic: "housing",
+    time: "5 min",
+    where: "In TaupeFR",
     group: "housing",
     overlay: "strong",
     title: "Learn how to spot housing scams",
@@ -136,6 +171,9 @@ export const tasks: Task[] = [
   },
   {
     id: "housing_long_term",
+    topic: "housing",
+    time: "A few hours a week",
+    where: "Online and visits",
     group: "housing",
     overlay: "soft",
     title: "Find long-term housing",
@@ -148,6 +186,9 @@ export const tasks: Task[] = [
   // ── Stage 1: Preparing to come to France ──
   {
     id: "check_visa",
+    topic: "papers",
+    time: "About 15 min",
+    where: "Online, France-Visas",
     group: 1,
     doFirst: true,
     title: "Check whether you need a visa",
@@ -158,6 +199,9 @@ export const tasks: Task[] = [
   },
   {
     id: "apply_visa",
+    topic: "papers",
+    time: "Several weeks overall",
+    where: "Campus France and France-Visas",
     group: 1,
     doFirst: true,
     title: "Apply for your student visa",
@@ -169,6 +213,9 @@ export const tasks: Task[] = [
   },
   {
     id: "key_documents",
+    topic: "papers",
+    time: "About 1 hour",
+    where: "At home",
     group: 1,
     title: "Gather your key documents",
     summary: "Passport, admission letter, proof of funds.",
@@ -178,6 +225,9 @@ export const tasks: Task[] = [
   },
   {
     id: "budget",
+    topic: "money",
+    time: "About 30 min",
+    where: "At home",
     group: 1,
     title: "Plan your budget for the first months",
     summary: "Rent, deposit, food, transport and setup costs.",
@@ -188,6 +238,9 @@ export const tasks: Task[] = [
   // ── Stage 2: Getting ready to travel ──
   {
     id: "book_journey",
+    topic: "transport",
+    time: "About 1 hour",
+    where: "Airline or train website",
     group: 2,
     doFirst: true,
     title: "Book your journey",
@@ -199,6 +252,9 @@ export const tasks: Task[] = [
   },
   {
     id: "first_place_to_stay",
+    topic: "housing",
+    time: "About 1 hour",
+    where: "Online",
     group: 2,
     doFirst: true,
     title: "Arrange where you'll stay when you arrive",
@@ -209,6 +265,9 @@ export const tasks: Task[] = [
   },
   {
     id: "documents_to_carry",
+    topic: "papers",
+    time: "About 20 min",
+    where: "At home",
     group: 2,
     doFirst: true,
     title: "Prepare the documents to carry in your hand luggage",
@@ -225,6 +284,9 @@ export const tasks: Task[] = [
   },
   {
     id: "cvec",
+    topic: "papers",
+    time: "About 15 min",
+    where: "Online, CVEC website",
     group: 2,
     title: "Pay the CVEC student fee, if it applies to you",
     summary: "Paid online. The certificate is asked for at enrolment.",
@@ -233,6 +295,9 @@ export const tasks: Task[] = [
   },
   {
     id: "route_to_place",
+    topic: "transport",
+    time: "About 15 min",
+    where: "Online, TBM",
     group: 2,
     title: "Plan your route from the airport or station",
     summary: "How you'll get to your place in Bordeaux.",
@@ -241,6 +306,9 @@ export const tasks: Task[] = [
   },
   {
     id: "money_for_arrival",
+    topic: "money",
+    time: "About 30 min",
+    where: "Your bank",
     group: 2,
     title: "Arrange money for your first days",
     summary: "A card that works in France and some cash.",
@@ -249,6 +317,9 @@ export const tasks: Task[] = [
   },
   {
     id: "first_week_plan",
+    topic: "daily",
+    time: "About 20 min",
+    where: "At home",
     group: 2,
     title: "Plan your first week",
     summary: "What to do in your first days in Bordeaux.",
@@ -259,6 +330,9 @@ export const tasks: Task[] = [
   // ── Stage 3: Arriving in Bordeaux ──
   {
     id: "get_to_place",
+    topic: "housing",
+    time: "Arrival day",
+    where: "In Bordeaux",
     group: 3,
     doFirst: true,
     title: "Get to your accommodation",
@@ -268,6 +342,9 @@ export const tasks: Task[] = [
   },
   {
     id: "phone_number",
+    topic: "daily",
+    time: "About 30 min",
+    where: "Shop or online",
     group: 3,
     doFirst: true,
     title: "Get a French phone number",
@@ -277,6 +354,9 @@ export const tasks: Task[] = [
   },
   {
     id: "university_registration",
+    topic: "papers",
+    time: "Half a day",
+    where: "Your university",
     group: 3,
     doFirst: true,
     title: "Go to the university welcome and complete your registration",
@@ -286,6 +366,9 @@ export const tasks: Task[] = [
   },
   {
     id: "validate_visa",
+    topic: "papers",
+    time: "About 20 min",
+    where: "Online, ANEF",
     group: 3,
     doFirst: true,
     title: "Validate your visa online, if your visa requires it",
@@ -297,6 +380,9 @@ export const tasks: Task[] = [
   },
   {
     id: "bank_options",
+    topic: "money",
+    time: "About 30 min",
+    where: "Online",
     group: 3,
     title: "Compare bank account options",
     summary: "A commercial choice. Requirements vary between banks.",
@@ -307,6 +393,9 @@ export const tasks: Task[] = [
   // ── Stage 4: Settling into Bordeaux ──
   {
     id: "health_insurance",
+    topic: "health",
+    time: "About 30 min",
+    where: "Online, Ameli",
     group: 4,
     doFirst: true,
     title: "Register for French health insurance",
@@ -317,6 +406,9 @@ export const tasks: Task[] = [
   },
   {
     id: "ehic",
+    topic: "health",
+    time: "About 10 min",
+    where: "Your home health insurer",
     group: 4,
     doFirst: true,
     title: "Check your European Health Insurance Card covers you",
@@ -327,6 +419,9 @@ export const tasks: Task[] = [
   },
   {
     id: "caf",
+    topic: "money",
+    time: "About 30 min",
+    where: "Online, CAF",
     group: 4,
     doFirst: true,
     title: "Check whether you may be eligible for CAF housing aid",
@@ -338,6 +433,9 @@ export const tasks: Task[] = [
   },
   {
     id: "open_bank_account",
+    topic: "money",
+    time: "About 1 hour",
+    where: "Bank branch or online",
     group: 4,
     title: "Open a bank account, if you haven't yet",
     summary: "Many services ask for French bank details (a RIB).",
@@ -346,6 +444,9 @@ export const tasks: Task[] = [
   },
   {
     id: "transport_pass",
+    topic: "transport",
+    time: "About 15 min",
+    where: "TBM website or agency",
     group: 4,
     title: "Get a local transport pass",
     summary: "TBM runs buses and trams in Bordeaux.",
@@ -354,6 +455,9 @@ export const tasks: Task[] = [
   },
   {
     id: "choose_doctor",
+    topic: "health",
+    time: "About 20 min",
+    where: "A doctor’s practice",
     group: 4,
     title: "Choose a doctor (médecin traitant)",
     summary: "Your regular doctor in France.",
@@ -362,6 +466,9 @@ export const tasks: Task[] = [
   },
   {
     id: "essentials_marketplace",
+    topic: "daily",
+    time: "About 15 min",
+    where: "TaupeFR marketplace (sample)",
     group: 4,
     title: "Find essentials through the student marketplace",
     summary: "Sample listings, for demonstration.",
@@ -372,6 +479,9 @@ export const tasks: Task[] = [
   // ── Stage 5: Settled and connected ──
   {
     id: "student_association",
+    topic: "daily",
+    time: "About 20 min",
+    where: "Your university",
     group: 5,
     title: "Join a student association",
     summary: "Clubs, sport and international student groups.",
@@ -380,6 +490,9 @@ export const tasks: Task[] = [
   },
   {
     id: "language_exchange",
+    topic: "daily",
+    time: "About 20 min",
+    where: "Your university",
     group: 5,
     title: "Try a language exchange",
     summary: "Practise French without pressure.",
@@ -388,6 +501,9 @@ export const tasks: Task[] = [
   },
   {
     id: "pass_on_items",
+    topic: "daily",
+    time: "About 15 min",
+    where: "TaupeFR marketplace (sample)",
     group: 5,
     title: "Give, swap or pass on items",
     summary: "Help the next students. Sample marketplace, for demonstration.",
@@ -396,6 +512,9 @@ export const tasks: Task[] = [
   },
   {
     id: "renewal_reminders",
+    topic: "papers",
+    time: "About 15 min",
+    where: "Your calendar",
     group: 5,
     title: "Set reminders for renewals",
     summary:
@@ -405,6 +524,9 @@ export const tasks: Task[] = [
   },
   {
     id: "emergency_numbers",
+    topic: "health",
+    time: "2 min",
+    where: "Your phone",
     group: 5,
     title: "Save the emergency numbers",
     summary: "112, 15 (medical), 17 (police), 18 (fire).",
@@ -432,7 +554,7 @@ export const milestones: Milestone[] = [
   {
     id: "journey_booked",
     group: 2,
-    question: "Have you booked your journey?",
+    question: "Have you booked your travel to Bordeaux?",
     appliesTo: (s) => !s.travelBooked,
     apply: (s) => ({ ...s, travelBooked: true }),
   },

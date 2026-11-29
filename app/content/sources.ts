@@ -33,6 +33,30 @@ export const sources = {
     lastChecked: null,
     kind: "platform",
   },
+  housingAnywhere: {
+    name: "HousingAnywhere",
+    url: "https://housinganywhere.com",
+    lastChecked: null,
+    kind: "platform",
+  },
+  immojeune: {
+    name: "ImmoJeune",
+    url: "https://www.immojeune.com",
+    lastChecked: null,
+    kind: "platform",
+  },
+  carteDesColocs: {
+    name: "La Carte des Colocs",
+    url: "https://www.lacartedescolocs.fr",
+    lastChecked: null,
+    kind: "platform",
+  },
+  leboncoin: {
+    name: "Leboncoin",
+    url: "https://www.leboncoin.fr",
+    lastChecked: null,
+    kind: "platform",
+  },
   landlordDocuments: {
     name: "Service-Public: documents a landlord may ask for",
     url: "https://www.service-public.fr/particuliers/vosdroits/F1169",

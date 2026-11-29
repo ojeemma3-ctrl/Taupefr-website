@@ -52,6 +52,9 @@ export function TaskGuide({
             </p>
             <h2 id="guide-title">{task.title}</h2>
             <p>{task.summary}</p>
+            <p className="guide-meta">
+              {task.time} · {task.where}
+            </p>
           </div>
           <button onClick={onClose} aria-label="Close guide">
             ×
